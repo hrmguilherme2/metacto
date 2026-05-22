@@ -32,7 +32,7 @@
 - Create: `pyproject.toml`
 - Create: `tests/test_raw_parquet_contract.py`
 
-- [ ] **Step 1: Write failing tests for raw file inventory and schemas**
+- [x] **Step 1: Write failing tests for raw file inventory and schemas**
 
 ```python
 from pathlib import Path
@@ -158,13 +158,13 @@ def test_raw_file_schemas_match_expected_columns():
             assert schema_names == contract["columns"]
 ```
 
-- [ ] **Step 2: Run tests to verify they fail before test config exists**
+- [x] **Step 2: Run tests to verify they fail before test config exists**
 
 Run: `python3 -m pytest tests/test_raw_parquet_contract.py -q`
 
 Expected: FAIL because pytest project configuration/dependencies are not declared yet or because the test file is newly added and drives the expected schema contract.
 
-- [ ] **Step 3: Add minimal pytest configuration**
+- [x] **Step 3: Add minimal pytest configuration**
 
 ```toml
 [project]
@@ -184,7 +184,7 @@ pythonpath = ["."]
 addopts = "-q"
 ```
 
-- [ ] **Step 4: Run raw contract tests to verify they pass**
+- [x] **Step 4: Run raw contract tests to verify they pass**
 
 Run: `python3 -m pytest tests/test_raw_parquet_contract.py -q`
 
@@ -601,4 +601,3 @@ Expected: PASS with rendered service configuration.
 Run: `kubectl apply --dry-run=client -f infra/kubernetes/`
 
 Expected: PASS.
-
