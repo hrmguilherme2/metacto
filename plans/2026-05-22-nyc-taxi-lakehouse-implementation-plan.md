@@ -196,7 +196,7 @@ Expected: PASS.
 - Create: `tests/test_taxi_contracts.py`
 - Create: `scripts/nyc_taxi_contracts.py`
 
-- [ ] **Step 1: Write failing tests for service metadata and conformed schema**
+- [x] **Step 1: Write failing tests for service metadata and conformed schema**
 
 ```python
 from scripts.nyc_taxi_contracts import (
@@ -234,17 +234,17 @@ def test_conformed_trip_columns_are_ordered_for_dbt_and_soda():
     assert CONFORMED_TRIP_COLUMNS[-2:] == ["source_month", "source_file"]
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_taxi_contracts.py -q`
 
 Expected: FAIL with `ModuleNotFoundError: No module named 'scripts.nyc_taxi_contracts'`.
 
-- [ ] **Step 3: Implement minimal contract module**
+- [x] **Step 3: Implement minimal contract module**
 
 Create `scripts/nyc_taxi_contracts.py` with a frozen `ServiceSpec` dataclass, `SERVICE_SPECS`, `CONFORMED_TRIP_COLUMNS`, `infer_service()`, and `raw_s3_prefix()`.
 
-- [ ] **Step 4: Run tests to verify green**
+- [x] **Step 4: Run tests to verify green**
 
 Run: `python3 -m pytest tests/test_taxi_contracts.py -q`
 
