@@ -1,0 +1,30 @@
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# dbt
+nyc_taxi_analytics/target/
+nyc_taxi_analytics/logs/
+nyc_taxi_analytics/dbt_packages/
+nyc_taxi_analytics/.user.yml
+
+# Spark / Hive local artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Local lakehouse and quality artifacts
+lakehouse/
+soda-artifacts/
+soda_samples/
+.soda/
+
+# Local environment files
+.env
+.env.*
+!.env.example

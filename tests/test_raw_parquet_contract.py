@@ -127,3 +127,4 @@ def test_project_declares_raw_contract_test_dependencies():
     dependencies = set(config["project"]["dependencies"])
     assert "pyarrow>=16,<20" in dependencies
     assert "pytest>=8,<9" in dependencies
+    assert config["tool"]["setuptools"]["py-modules"] == []
