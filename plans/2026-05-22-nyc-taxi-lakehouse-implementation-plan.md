@@ -400,11 +400,11 @@ Expected: PASS.
 - Create: `soda/checks/stage_checks.yml`
 - Create: `soda/checks/final_checks.yml`
 - Create: `soda/run_soda_scan.py`
-- Create: `soda/sampler.py`
+- Create: `soda/csv_sampler.py`
 - Create: `soda/README.md`
 - Create: `tests/test_soda_contract.py`
 
-- [ ] **Step 1: Write failing tests for Soda checks and runner contract**
+- [x] **Step 1: Write failing tests for Soda checks and runner contract**
 
 ```python
 from pathlib import Path
@@ -423,17 +423,17 @@ def test_soda_runner_registers_expected_views():
 
 
 def test_sampler_writes_failed_check_column():
-    text = Path("soda/sampler.py").read_text()
+    text = Path("soda/csv_sampler.py").read_text()
     assert '"Failed Check"' in text
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_soda_contract.py -q`
 
 Expected: FAIL because the Soda files do not exist.
 
-- [ ] **Step 3: Implement SodaCL files**
+- [x] **Step 3: Implement SodaCL files**
 
 Add checks for:
 
@@ -445,11 +445,11 @@ Add checks for:
 - duplicate thresholds
 - reconciliation between stage and final
 
-- [ ] **Step 4: Implement Soda runner and sampler**
+- [x] **Step 4: Implement Soda runner and sampler**
 
 The runner creates a Spark session, registers dbt tables as temp views, adds all SodaCL files, attaches the Spark session with `scan.add_spark_session`, writes logs, and exits non-zero on failed checks.
 
-- [ ] **Step 5: Run Soda contract tests**
+- [x] **Step 5: Run Soda contract tests**
 
 Run: `python3 -m pytest tests/test_soda_contract.py -q`
 

@@ -1,0 +1,51 @@
+checks for fct_trip:
+  - row_count > 0:
+      name: Final trip fact rows are present
+  - missing_count(trip_id) = 0:
+      name: Final trip id is present
+  - missing_count(service_type) = 0:
+      name: Final service type is present
+  - missing_count(pickup_at) = 0:
+      name: Final pickup timestamp is present
+  - missing_count(dropoff_at) = 0:
+      name: Final dropoff timestamp is present
+  - invalid_count(service_type) = 0:
+      name: Final service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - duplicate_percent(trip_id) = 0:
+      name: Final trip ids are unique
+  - row_count = 0:
+      name: Final pickup timestamp is not after dropoff timestamp
+      filter: pickup_at > dropoff_at
+  - final_trip_count_not_above_stage = 1:
+      name: Final trip count does not exceed stage trip count
+      final_trip_count_not_above_stage query: |
+        SELECT
+          CASE WHEN final_counts.final_count <= stage_counts.stage_count THEN 1 ELSE 0 END AS final_trip_count_not_above_stage
+        FROM (SELECT COUNT(*) AS final_count FROM fct_trip) final_counts
+        CROSS JOIN (SELECT COUNT(*) AS stage_count FROM stg_trip) stage_counts
+
+checks for mrt_daily_service_metrics:
+  - row_count > 0:
+      name: Daily service metrics are present
+  - missing_count(service_date) = 0:
+      name: Daily service date is present
+  - missing_count(service_type) = 0:
+      name: Daily service type is present
+  - invalid_count(service_type) = 0:
+      name: Daily service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+
+checks for mrt_location_pair_metrics:
+  - row_count > 0:
+      name: Location pair metrics are present
+  - missing_count(pickup_location_id) = 0:
+      name: Location pair pickup location is present
+  - missing_count(dropoff_location_id) = 0:
+      name: Location pair dropoff location is present
+
+checks for mrt_payment_metrics:
+  - row_count > 0:
+      name: Payment metrics are present
+  - missing_count(payment_type) = 0:
+      name: Payment type is present

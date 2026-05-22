@@ -1,0 +1,43 @@
+checks for raw_yellow_trip:
+  - row_count > 0:
+      name: Raw yellow trip rows are present
+  - missing_count(source_file) = 0:
+      name: Raw yellow source file is present
+  - missing_count(source_month) = 0:
+      name: Raw yellow source month is present
+  - invalid_count(service_type) = 0:
+      name: Raw yellow service type is valid
+      valid values: ["yellow"]
+
+checks for raw_green_trip:
+  - row_count > 0:
+      name: Raw green trip rows are present
+  - missing_count(source_file) = 0:
+      name: Raw green source file is present
+  - missing_count(source_month) = 0:
+      name: Raw green source month is present
+  - invalid_count(service_type) = 0:
+      name: Raw green service type is valid
+      valid values: ["green"]
+
+checks for raw_fhv_trip:
+  - row_count > 0:
+      name: Raw FHV trip rows are present
+  - missing_count(source_file) = 0:
+      name: Raw FHV source file is present
+  - missing_count(source_month) = 0:
+      name: Raw FHV source month is present
+  - invalid_count(service_type) = 0:
+      name: Raw FHV service type is valid
+      valid values: ["fhv"]
+
+checks for raw_fhvhv_trip:
+  - row_count > 0:
+      name: Raw HVFHV trip rows are present
+  - missing_count(source_file) = 0:
+      name: Raw HVFHV source file is present
+  - missing_count(source_month) = 0:
+      name: Raw HVFHV source month is present
+  - invalid_count(service_type) = 0:
+      name: Raw HVFHV service type is valid
+      valid values: ["fhvhv"]

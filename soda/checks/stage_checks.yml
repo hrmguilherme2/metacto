@@ -1,0 +1,48 @@
+checks for stg_trip:
+  - row_count > 0:
+      name: Stage conformed trips are present
+  - missing_count(trip_id) = 0:
+      name: Stage trip id is present
+  - missing_count(service_type) = 0:
+      name: Stage service type is present
+  - missing_count(pickup_at) = 0:
+      name: Stage pickup timestamp is present
+  - missing_count(dropoff_at) = 0:
+      name: Stage dropoff timestamp is present
+  - missing_count(pickup_location_id) = 0:
+      name: Stage pickup location is present
+  - missing_count(dropoff_location_id) = 0:
+      name: Stage dropoff location is present
+  - invalid_count(service_type) = 0:
+      name: Stage service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - duplicate_percent(trip_id) < 1%:
+      name: Stage duplicate trip ids stay below threshold
+  - row_count = 0:
+      name: Stage pickup timestamp is not after dropoff timestamp
+      filter: pickup_at > dropoff_at
+  - row_count = 0:
+      name: Stage distance is non-negative when present
+      filter: trip_distance_miles < 0
+  - row_count = 0:
+      name: Stage duration is non-negative
+      filter: trip_duration_seconds < 0
+  - avg_speed_mph between 0 and 90:
+      name: Stage average speed is reasonable
+      avg_speed_mph expression: AVG(CASE WHEN trip_duration_seconds > 0 AND trip_distance_miles IS NOT NULL THEN trip_distance_miles / (trip_duration_seconds / 3600.0) END)
+
+checks for stg_yellow_trip:
+  - row_count > 0:
+      name: Stage yellow trips are present
+
+checks for stg_green_trip:
+  - row_count > 0:
+      name: Stage green trips are present
+
+checks for stg_fhv_trip:
+  - row_count > 0:
+      name: Stage FHV trips are present
+
+checks for stg_fhvhv_trip:
+  - row_count > 0:
+      name: Stage HVFHV trips are present
