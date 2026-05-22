@@ -1,70 +1,104 @@
-@startuml NYC_Taxi_Lakehouse_C4
+@startuml NYC_Taxi_Lakehouse_C4_Sequential_Blocks
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
+LAYOUT_LEFT_RIGHT()
 LAYOUT_WITH_LEGEND()
-title NYC Taxi Lakehouse - C4 Container View
+title NYC Taxi Lakehouse - Sequential C4 Container Blocks
 
-Person(engineer, "Data Engineer", "Runs local Docker Compose or Kubernetes pipeline, operates dbt and Soda.")
-Person(analyst, "Analytics User", "Queries curated NYC Taxi trip metrics from the final layer.")
+Person(engineer, "Data Engineer", "Runs the Docker Compose or Kubernetes pipeline.")
+Person(analyst, "Analytics User", "Queries curated metrics from the final layer.")
+System_Ext(tlc, "NYC TLC Trip Record Dataset", "Yellow, Green, FHV, and HVFHV Parquet trip files.")
 
-System_Ext(tlc, "NYC TLC Trip Record Dataset", "Yellow, Green, FHV, and HVFHV Parquet files supplied in raw_parquet/.")
-
-System_Boundary(lakehouse, "NYC Taxi Lakehouse Platform") {
-  Container(raw_files, "raw_parquet/", "Local filesystem", "Assigned source Parquet files kept read-only by the loader.")
-  Container(loader, "Raw Loader", "Python + boto3", "Copies local Parquet files into MinIO raw prefixes.")
-  Container(minio, "MinIO Object Store", "S3-compatible storage", "Stores raw files, Spark warehouse data, dbt artifacts, and Soda artifacts.")
-
-  Container(spark, "Spark Thrift Server", "Apache Spark 3.5 + Hive Thrift", "SQL execution engine used by dbt and BI clients. Reads/writes MinIO through S3A.")
-  Container(dbt, "dbt Runner", "dbt-core + dbt-spark", "Compiles and runs SQL models and dbt tests against Spark Thrift.")
-  Container(dbt_project, "nyc_taxi_analytics", "dbt project", "Defines raw, stage, and final medallion models, tests, macros, docs, and Spark profile.")
-
-  ContainerDb(raw_layer, "Raw Layer", "Spark views: nyc_taxi_raw", "Source-aligned views over raw Parquet paths with lineage columns and timestamp casts.")
-  ContainerDb(stage_layer, "Stage Layer", "Spark views: nyc_taxi_stage", "Cleaned/conformed trip views with generated trip_id, standardized fields, and invalid core-row filters.")
-  ContainerDb(final_layer, "Final Layer", "Spark views + Parquet tables: nyc_taxi_final", "Analytics-ready fact view and aggregate marts for BI/query consumption.")
-
-  Container(soda, "Soda Runner", "Soda Core + PySpark", "Runs declarative SodaCL checks programmatically with a tuned local SparkSession.")
-  Container(soda_checks, "SodaCL Checks", "YAML", "Raw, stage, and final checks for presence, validity, completeness, reasonableness, reconciliation, and approximate uniqueness.")
-  Container(soda_artifacts, "Soda Artifacts", "Log + CSV samples", "Stores soda_scan.log and failed-row sample CSV files.")
+System_Boundary(block01, "01 - Source Files") {
+  Container(raw_files, "raw_parquet/", "Local filesystem", "Assigned Parquet files. Mounted read-only into the loader container.")
 }
 
-Rel(tlc, raw_files, "Provides assigned Parquet files", "file copy/download outside pipeline")
-Rel(engineer, loader, "Runs", "scripts/run_compose_pipeline.sh or Kubernetes raw-loader Job")
-Rel(loader, raw_files, "Reads", "local read-only mount")
-Rel(loader, minio, "Writes raw objects", "s3://nyc-taxi-lakehouse/raw/<service>/*.parquet")
+System_Boundary(block02, "02 - Ingestion") {
+  Container(loader, "Raw Loader", "Python + boto3", "Discovers local Parquet files, maps service type from filename, and uploads objects to MinIO.")
+}
 
-Rel(engineer, dbt, "Runs dbt lifecycle", "dbt debug/run/test/build/docs")
-Rel(dbt, dbt_project, "Loads project config, models, macros, tests", "filesystem")
+System_Boundary(block03, "03 - Lake Storage") {
+  Container(minio_raw, "MinIO Raw Zone", "S3-compatible paths", "s3://nyc-taxi-lakehouse/raw/<service>/*.parquet")
+  Container(minio_wh, "MinIO Warehouse Zone", "Spark warehouse paths", "s3://nyc-taxi-lakehouse/warehouse/<schema>.db/<relation>")
+  Container(minio_artifacts, "MinIO/Volumes Artifacts", "dbt + Soda artifacts", "dbt target files, Soda logs, and failed-row sample CSV files.")
+}
+
+System_Boundary(block04, "04 - Transform Runtime") {
+  Container(spark, "Spark Thrift Server", "Apache Spark 3.5 + Hive Thrift", "Executes SQL for dbt and external query clients. Uses S3A to read/write MinIO.")
+  Container(dbt, "dbt Runner", "dbt-core + dbt-spark", "Runs dbt debug, run, test, build, docs generate, and docs serve.")
+  Container(dbt_project, "nyc_taxi_analytics", "dbt project", "Models, tests, macros, profiles, and docs for the medallion lakehouse.")
+}
+
+System_Boundary(block05, "05 - Raw Layer") {
+  ContainerDb(raw_layer, "nyc_taxi_raw", "Spark views", "Source-aligned views over raw Parquet paths.")
+}
+
+System_Boundary(block06, "06 - Stage Layer") {
+  ContainerDb(stage_layer, "nyc_taxi_stage", "Spark views", "Cleaned and conformed trip views.")
+}
+
+System_Boundary(block07, "07 - Final Layer") {
+  ContainerDb(final_layer, "nyc_taxi_final", "Spark views + Parquet tables", "Analytics-ready fact and mart relations.")
+}
+
+System_Boundary(block08, "08 - Quality Gates") {
+  Container(dbt_tests, "dbt Data Tests", "dbt generic/custom tests", "Model-level tests run inside dbt test/build through Spark Thrift.")
+  Container(soda, "Soda Runner", "Soda Core + PySpark", "Starts its own tuned SparkSession, registers temp views, and runs SodaCL checks.")
+  Container(soda_checks, "SodaCL Checks", "YAML", "Layer checks for presence, completeness, validity, reasonableness, reconciliation, and approximate uniqueness.")
+}
+
+System_Boundary(block09, "09 - Consumption") {
+  Container(query_clients, "SQL Clients / BI Tools", "JDBC / HiveServer2", "Connect to Spark Thrift on localhost:11000 and query nyc_taxi_final.")
+  Container(dbt_docs, "dbt Docs", "Static docs server", "Generated dbt catalog and lineage docs served locally.")
+}
+
+Rel(tlc, raw_files, "Provides files", "Parquet")
+Rel(engineer, loader, "Runs raw load", "Compose script or Kubernetes Job")
+Rel(loader, raw_files, "Reads", "read-only mount")
+Rel(loader, minio_raw, "Uploads", "S3 API")
+
+Rel(engineer, dbt, "Runs dbt lifecycle", "debug -> run -> test -> build -> docs")
+Rel(dbt, dbt_project, "Compiles", "models/macros/tests")
 Rel(dbt, spark, "Submits compiled SQL", "Spark Thrift / PyHive")
-Rel(spark, minio, "Reads raw files and writes warehouse data", "S3A")
+Rel(spark, minio_raw, "Reads raw Parquet", "S3A")
 Rel(spark, raw_layer, "Creates raw views", "dbt raw models")
-Rel(raw_layer, stage_layer, "Feeds transformations", "dbt ref()")
-Rel(stage_layer, final_layer, "Feeds fact and marts", "dbt ref()")
 
-Rel(analyst, spark, "Queries final layer", "JDBC HiveServer2: localhost:11000")
-Rel(spark, final_layer, "Serves final relations", "Spark SQL")
+Rel(raw_layer, stage_layer, "Feeds", "dbt ref()")
+Rel(spark, stage_layer, "Creates stage views", "conformed SQL")
+Rel(stage_layer, final_layer, "Feeds", "dbt ref()")
+Rel(spark, final_layer, "Creates fact view and marts", "Spark SQL")
+Rel(final_layer, minio_wh, "Persists aggregate marts", "Parquet")
 
-Rel(engineer, soda, "Runs Soda scan", "Docker Compose or Kubernetes soda-scan Job")
+Rel(dbt, dbt_tests, "Runs", "dbt test/build")
+Rel(dbt_tests, spark, "Executes assertions", "Spark SQL")
+Rel(engineer, soda, "Runs Soda scan", "Compose or Kubernetes Job")
 Rel(soda, soda_checks, "Loads", "soda/checks/*.yml")
-Rel(soda, minio, "Reads raw paths and final mart Parquet data", "S3A")
-Rel(soda, raw_layer, "Registers equivalent temporary raw views", "PySpark SQL")
-Rel(soda, stage_layer, "Registers equivalent temporary stage views", "PySpark SQL")
-Rel(soda, final_layer, "Registers fct temp view and reads mart tables", "PySpark SQL + Parquet")
-Rel(soda, soda_artifacts, "Writes scan report and samples", "soda-artifacts/")
+Rel(soda, minio_raw, "Reads raw files", "S3A")
+Rel(soda, minio_wh, "Reads final mart tables", "Parquet over S3A")
+Rel(soda, raw_layer, "Recreates temp raw views", "PySpark SQL")
+Rel(soda, stage_layer, "Recreates temp stage views", "PySpark SQL")
+Rel(soda, final_layer, "Recreates fct temp view and reads marts", "PySpark SQL + Parquet")
+Rel(soda, minio_artifacts, "Writes scan outputs", "soda_scan.log + CSV samples")
 
-note right of raw_layer
+Rel(analyst, query_clients, "Uses", "SQL")
+Rel(query_clients, spark, "Queries", "JDBC HiveServer2")
+Rel(spark, final_layer, "Serves", "Spark SQL")
+Rel(engineer, dbt_docs, "Generates/serves", "dbt docs generate/serve")
+
+note bottom of raw_layer
 Raw relations:
 - raw__yellow_trip
 - raw__green_trip
 - raw__fhv_trip
 - raw__fhvhv_trip
 
-Purpose:
-- preserve source shape
-- add service_type/source_month/source_file/ingested_at
-- cast timestamp_ntz fields to Spark/Hive-compatible timestamp
+Work performed:
+- preserve source-specific columns
+- add source_file/source_month/service_type/ingested_at
+- cast timestamp_ntz values to timestamp for Spark/Hive compatibility
 end note
 
-note right of stage_layer
+note bottom of stage_layer
 Stage relations:
 - stg__yellow_trip
 - stg__green_trip
@@ -72,98 +106,132 @@ Stage relations:
 - stg__fhvhv_trip
 - stg__trip
 
-Purpose:
-- conform service-specific schemas
-- generate trip_id
+Work performed:
+- standardize column names
+- generate deterministic trip_id
 - standardize payment_type
-- calculate duration
-- filter null/impossible core trip facts
+- calculate trip_duration_seconds
+- filter missing/impossible core trip facts
 end note
 
-note right of final_layer
+note bottom of final_layer
 Final relations:
-- fct__trip: fact view over stg__trip
+- fct__trip: fact view
 - mrt__daily_service_metrics: Parquet table
 - mrt__location_pair_metrics: Parquet table
 - mrt__payment_metrics: Parquet table
 
-Purpose:
-- BI/query-ready presentation layer
-- aggregate metrics by service/date/location/payment
+This is the analytics/query layer.
 end note
 
 note bottom of soda
-Soda does not rely on the Spark Thrift embedded metastore.
-It starts its own tuned SparkSession, registers temp views from the lake paths,
-then runs SodaCL checks with scan.add_spark_session().
+Soda mechanism:
+- SparkSession is created inside the Soda runner
+- it does not depend on Spark Thrift's embedded metastore
+- raw/stage/fact temp views are registered from lake paths and dbt-equivalent SQL
+- final marts are read from warehouse Parquet paths
+- trip_id uniqueness uses APPROX_COUNT_DISTINCT ratios for local performance
 
-Performance tuning:
+Tuning:
 - SPARK_MASTER=local[4]
 - SPARK_DRIVER_MEMORY=6g
 - SPARK_EXECUTOR_MEMORY=6g
 - SPARK_SQL_SHUFFLE_PARTITIONS=64
 - Spark AQE enabled
-
-Large trip-id uniqueness checks use APPROX_COUNT_DISTINCT ratios
-instead of exact duplicate_percent shuffles.
 end note
 
 @enduml
 
 @startuml NYC_Taxi_Lakehouse_End_To_End_Sequence
-title NYC Taxi Lakehouse - End-to-End Flow
+title NYC Taxi Lakehouse - Sequential End-to-End Flow
 
 actor "Data Engineer" as engineer
+box "01 - Source Files" #LightBlue
 participant "raw_parquet/" as rawfs
+end box
+box "02 - Ingestion" #LightGreen
 participant "Raw Loader\nPython boto3" as loader
-database "MinIO\ns3://nyc-taxi-lakehouse" as minio
+end box
+box "03 - Lake Storage" #LightYellow
+database "MinIO Raw Zone\nraw/<service>/*.parquet" as minio_raw
+database "MinIO Warehouse Zone\nwarehouse/*.db/*" as minio_wh
+collections "Artifacts\nSoda + dbt" as artifacts
+end box
+box "04 - Transform Runtime" #LightGray
 participant "dbt Runner\nnyc_taxi_analytics" as dbt
 participant "Spark Thrift Server" as spark
-database "Raw Layer\nnyc_taxi_raw" as raw
-database "Stage Layer\nnyc_taxi_stage" as stage
-database "Final Layer\nnyc_taxi_final" as final
+end box
+box "05 - Raw Layer" #AliceBlue
+database "nyc_taxi_raw\nSpark views" as raw
+end box
+box "06 - Stage Layer" #HoneyDew
+database "nyc_taxi_stage\nSpark views" as stage
+end box
+box "07 - Final Layer" #MistyRose
+database "nyc_taxi_final\nFact + marts" as final
+end box
+box "08 - Quality Gates" #Lavender
 participant "Soda Runner\nSoda Core + PySpark" as soda
-collections "Soda Artifacts" as artifacts
+participant "SodaCL Checks\nYAML" as checks
+end box
+box "09 - Consumption" #WhiteSmoke
 actor "Analytics User" as analyst
+participant "SQL Client / BI Tool" as client
+end box
 
-engineer -> loader: Run raw loader\nDocker Compose or Kubernetes Job
-loader -> rawfs: Read local Parquet files
-loader -> minio: Upload raw/<service>/*.parquet
+== 01 Source to 02 Ingestion ==
+engineer -> loader: Start pipeline\nscripts/run_compose_pipeline.sh\nor Kubernetes raw-loader Job
+loader -> rawfs: Read yellow/green/FHV/HVFHV Parquet files
+loader -> minio_raw: Upload raw/<service>/*.parquet
 
+== 03 Storage to 04 Transform Runtime ==
 engineer -> dbt: dbt debug
 dbt -> spark: Validate Spark Thrift connection
 spark --> dbt: Connection OK
 
-engineer -> dbt: dbt run / dbt build
-dbt -> spark: Submit raw model SQL
-spark -> minio: Read raw Parquet through S3A
-spark -> raw: Create raw views
+engineer -> dbt: dbt run or dbt build
+dbt -> spark: Compile and submit raw model SQL
+spark -> minio_raw: Read Parquet through S3A
+spark -> raw: Create source-aligned raw views
 
+== 05 Raw to 06 Stage ==
 dbt -> spark: Submit stage model SQL
-spark -> raw: Read raw views
-spark -> stage: Create conformed stage views
+spark -> raw: Read raw__yellow/green/fhv/fhvhv
+spark -> stage: Create stg__yellow/green/fhv/fhvhv
+spark -> stage: Create stg__trip union with core filters
 
+== 06 Stage to 07 Final ==
 dbt -> spark: Submit final model SQL
 spark -> stage: Read stg__trip
-spark -> final: Create fct__trip view and aggregate mart Parquet tables
-spark -> minio: Persist final marts under warehouse/nyc_taxi_final.db/
+spark -> final: Create fct__trip view
+spark -> final: Create daily/location/payment marts
+spark -> minio_wh: Persist final marts as Parquet tables
 
-engineer -> dbt: dbt test / dbt build tests
-dbt -> spark: Run dbt data tests
-spark -> raw: Validate raw not_null/accepted_values
-spark -> stage: Validate conformed constraints
-spark -> final: Validate final constraints and approximate trip_id uniqueness
-spark --> dbt: dbt test/build pass or fail
+== 08 dbt Quality Gate ==
+engineer -> dbt: dbt test or dbt build tests
+dbt -> spark: Run not_null, accepted_values,\nnon_negative, timestamp_order,\napprox_unique_ratio
+spark -> raw: Validate raw lineage/service fields
+spark -> stage: Validate conformed trip constraints
+spark -> final: Validate final facts and marts
+spark --> dbt: PASS/WARN/ERROR result
 
+== 08 Soda Quality Gate ==
 engineer -> soda: Run Soda scan
-soda -> minio: Read raw Parquet paths and final mart Parquet tables through S3A
-soda -> soda: Register raw/stage/fact temp views with PySpark SQL
-soda -> soda: Execute SodaCL checks via scan.add_spark_session()
-soda -> artifacts: Write soda_scan.log and failed-row CSV samples
-soda --> engineer: Scan status\n51/51 checks passed in verified run
+soda -> checks: Load raw/stage/final SodaCL YAML
+soda -> minio_raw: Read raw Parquet through S3A
+soda -> minio_wh: Read final marts through S3A
+soda -> soda: Register raw temp views
+soda -> soda: Register stage temp views from dbt-equivalent SQL
+soda -> soda: Register fct temp view and mart views
+soda -> soda: Execute 51 Soda checks\nscan.add_spark_session()
+soda -> artifacts: Write soda_scan.log and failed-row samples
+soda --> engineer: 51/51 checks passed in verified run
 
-analyst -> spark: Query final layer\nJDBC HiveServer2 localhost:11000
-spark -> final: Read fct/mart relations
-spark --> analyst: Analytics result sets
+== 09 Consumption ==
+analyst -> client: Write final-layer SQL
+client -> spark: JDBC HiveServer2\nlocalhost:11000
+spark -> final: Query nyc_taxi_final relations
+spark --> client: Result set
+client --> analyst: Dashboard/ad hoc answer
 
 @enduml
