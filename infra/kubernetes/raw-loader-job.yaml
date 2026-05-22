@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: raw-loader
+  namespace: nyc-taxi
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: raw-loader
+          image: metacto/nyc-taxi-dbt:local
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - scripts/load_raw_to_minio.py
+            - --raw-dir
+            - /app/raw_parquet
+            - --endpoint-url
+            - $(MINIO_ENDPOINT)
+            - --bucket
+            - $(NYC_TAXI_BUCKET)
+            - --access-key
+            - $(MINIO_ACCESS_KEY)
+            - --secret-key
+            - $(MINIO_SECRET_KEY)
+          envFrom:
+            - configMapRef:
+                name: nyc-taxi-config
+            - secretRef:
+                name: nyc-taxi-secrets
+          volumeMounts:
+            - name: raw-parquet
+              mountPath: /app/raw_parquet
+              readOnly: true
+      volumes:
+        - name: raw-parquet
+          hostPath:
+            path: /Users/guilherme/Documents/metacto/raw_parquet
+            type: Directory

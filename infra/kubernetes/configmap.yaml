@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nyc-taxi-config
+  namespace: nyc-taxi
+data:
+  NYC_TAXI_BUCKET: nyc-taxi-lakehouse
+  MINIO_ENDPOINT: http://minio.nyc-taxi.svc.cluster.local:9000
+  POLARIS_ENDPOINT: http://polaris.nyc-taxi.svc.cluster.local:8181
+  POLARIS_REALM: gsoftware
+  AWS_REGION: us-east-1
+  SPARK_THRIFT_HOST: spark-thrift.nyc-taxi.svc.cluster.local
+  SPARK_THRIFT_PORT: "10000"
+  SPARK_WAREHOUSE_DIR: s3a://nyc-taxi-lakehouse/warehouse
+  DBT_TARGET: local
+  DBT_SCHEMA: nyc_taxi
+  DBT_THREADS: "4"
+  DBT_PROFILES_DIR: /app/nyc_taxi_analytics
+  SODA_SAMPLES_LIMIT: "20"
+  RAW_PARQUET_HOST_PATH: /Users/guilherme/Documents/metacto/raw_parquet

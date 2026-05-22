@@ -514,7 +514,7 @@ Expected: PASS for Docker assertions.
 - Create all files under `infra/kubernetes/`
 - Modify: `tests/test_infra_contract.py`
 
-- [ ] **Step 1: Extend failing tests for Kubernetes manifests**
+- [x] **Step 1: Extend failing tests for Kubernetes manifests**
 
 ```python
 from pathlib import Path
@@ -533,17 +533,17 @@ def test_kubernetes_manifests_exist_for_pipeline_jobs():
         assert (Path("infra/kubernetes") / name).exists()
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_infra_contract.py -q`
 
 Expected: FAIL because Kubernetes manifests do not exist.
 
-- [ ] **Step 3: Implement Kubernetes manifests**
+- [x] **Step 3: Implement Kubernetes manifests**
 
 Add namespace, config, secrets example, optional MinIO/Polaris deployments, Spark Thrift deployment/service, and loader/dbt/Soda jobs.
 
-- [ ] **Step 4: Run infra tests to verify green**
+- [x] **Step 4: Run infra tests to verify green**
 
 Run: `python3 -m pytest tests/test_infra_contract.py -q`
 

@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: soda-scan
+  namespace: nyc-taxi
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: soda-scan
+          image: metacto/nyc-taxi-soda:local
+          imagePullPolicy: IfNotPresent
+          workingDir: /app
+          command:
+            - python
+            - soda/run_soda_scan.py
+            - --checks-dir
+            - soda/checks
+            - --artifacts-dir
+            - soda-artifacts
+          envFrom:
+            - configMapRef:
+                name: nyc-taxi-config
+            - secretRef:
+                name: nyc-taxi-secrets

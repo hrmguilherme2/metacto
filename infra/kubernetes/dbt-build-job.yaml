@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dbt-build
+  namespace: nyc-taxi
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dbt-build
+          image: metacto/nyc-taxi-dbt:local
+          imagePullPolicy: IfNotPresent
+          workingDir: /app/nyc_taxi_analytics
+          command:
+            - /bin/sh
+            - -lc
+            - dbt deps --profiles-dir . --target ${DBT_TARGET} && dbt parse --profiles-dir . --target ${DBT_TARGET} && dbt build --profiles-dir . --target ${DBT_TARGET}
+          envFrom:
+            - configMapRef:
+                name: nyc-taxi-config
+            - secretRef:
+                name: nyc-taxi-secrets

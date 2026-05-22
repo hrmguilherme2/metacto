@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-thrift
+  namespace: nyc-taxi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-thrift
+  template:
+    metadata:
+      labels:
+        app: spark-thrift
+    spec:
+      containers:
+        - name: spark-thrift
+          image: metacto/nyc-taxi-spark:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: nyc-taxi-config
+            - secretRef:
+                name: nyc-taxi-secrets
+          ports:
+            - containerPort: 10000
+              name: thrift
+            - containerPort: 4040
+              name: spark-ui
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-thrift
+  namespace: nyc-taxi
+spec:
+  selector:
+    app: spark-thrift
+  ports:
+    - name: thrift
+      port: 10000
+      targetPort: 10000
+    - name: spark-ui
+      port: 4040
+      targetPort: 4040
