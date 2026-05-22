@@ -257,7 +257,7 @@ Expected: PASS.
 - Create: `scripts/profile_raw_parquet.py`
 - Create: `scripts/load_raw_to_minio.py`
 
-- [ ] **Step 1: Write failing tests for metadata profiling and object key generation**
+- [x] **Step 1: Write failing tests for metadata profiling and object key generation**
 
 ```python
 from pathlib import Path
@@ -278,13 +278,13 @@ def test_build_file_profile_reads_schema_without_full_scan():
     assert "lpep_pickup_datetime" in profile["columns"]
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_profile_and_loader.py -q`
 
 Expected: FAIL because the profiling and loader modules do not exist.
 
-- [ ] **Step 3: Implement utilities**
+- [x] **Step 3: Implement utilities**
 
 `profile_raw_parquet.py` must read Parquet metadata with pyarrow, summarize row counts, schema, row groups, and min/max/null stats for configured key columns.
 
@@ -295,7 +295,7 @@ Expected: FAIL because the profiling and loader modules do not exist.
 - key format `raw/<service>/<filename>`
 - no mutation of `raw_parquet/`
 
-- [ ] **Step 4: Run tests to verify green**
+- [x] **Step 4: Run tests to verify green**
 
 Run: `python3 -m pytest tests/test_profile_and_loader.py -q`
 
