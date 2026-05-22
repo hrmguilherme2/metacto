@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: stg__yellow_trip
+    description: Yellow taxi records normalized into the conformed stage trip shape before cross-service filtering.
+    columns:
+      - name: trip_id
+        description: Deterministic hash built from service, source file, timestamps, locations, and amount.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow']
+  - name: stg__green_trip
+    description: Green taxi records normalized into the conformed stage trip shape before cross-service filtering.
+    columns:
+      - name: trip_id
+        description: Deterministic hash built from service, source file, timestamps, locations, and amount.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['green']
+  - name: stg__fhv_trip
+    description: FHV records normalized into the conformed stage trip shape before cross-service filtering.
+    columns:
+      - name: trip_id
+        description: Deterministic hash built from service, source file, timestamps, base, and locations.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['fhv']
+  - name: stg__fhvhv_trip
+    description: HVFHV records normalized into the conformed stage trip shape before cross-service filtering.
+    columns:
+      - name: trip_id
+        description: Deterministic hash built from service, source file, timestamps, base, locations, and duration.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['fhvhv']
+  - name: stg__trip
+    description: Conformed cross-service trip model after core timestamp and location validity filters.
+    tests:
+      - timestamp_order:
+          start_column: pickup_at
+          end_column: dropoff_at
+    columns:
+      - name: trip_id
+        description: Deterministic trip identifier.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: pickup_at
+        description: Trip pickup timestamp.
+        tests:
+          - not_null
+      - name: dropoff_at
+        description: Trip dropoff timestamp.
+        tests:
+          - not_null
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+      - name: dropoff_location_id
+        description: TLC dropoff location identifier.
+        tests:
+          - not_null
+      - name: trip_distance_miles
+        description: Trip distance in miles where provided by source.
+        tests:
+          - non_negative
+      - name: trip_duration_seconds
+        description: Trip duration in seconds.
+        tests:
+          - non_negative

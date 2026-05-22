@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: fct__trip
+    description: One row per conformed NYC TLC trip after stage quality filters.
+    tests:
+      - timestamp_order:
+          start_column: pickup_at
+          end_column: dropoff_at
+    columns:
+      - name: trip_id
+        description: Deterministic trip identifier.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: pickup_at
+        description: Trip pickup timestamp.
+        tests:
+          - not_null
+      - name: dropoff_at
+        description: Trip dropoff timestamp.
+        tests:
+          - not_null
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+      - name: dropoff_location_id
+        description: TLC dropoff location identifier.
+        tests:
+          - not_null
+      - name: trip_duration_seconds
+        description: Trip duration in seconds.
+        tests:
+          - non_negative
+  - name: mrt__daily_service_metrics
+    description: Daily trip, distance, fare, tip, duration, and speed metrics by service type.
+    columns:
+      - name: service_date
+        description: Pickup date.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+  - name: mrt__location_pair_metrics
+    description: Demand and amount metrics by service type and pickup/dropoff location pair.
+    columns:
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+      - name: dropoff_location_id
+        description: TLC dropoff location identifier.
+        tests:
+          - not_null
+  - name: mrt__payment_metrics
+    description: Payment behavior metrics for yellow and green taxi trips.
+    columns:
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green']
+      - name: payment_type
+        description: Standardized payment type label.
+        tests:
+          - not_null

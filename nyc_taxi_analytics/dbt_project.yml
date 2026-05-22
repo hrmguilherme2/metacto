@@ -1,0 +1,36 @@
+name: "nyc_taxi_analytics"
+version: "0.1.0"
+config-version: 2
+
+profile: "nyc_taxi_analytics"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  raw_yellow_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/yellow/*.parquet"
+  raw_green_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/green/*.parquet"
+  raw_fhv_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/fhv/*.parquet"
+  raw_fhvhv_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/fhvhv/*.parquet"
+
+models:
+  nyc_taxi_analytics:
+    +materialized: table
+    raw:
+      +tags: ["raw"]
+      +schema: raw
+    stage:
+      +tags: ["stage"]
+      +schema: stage
+    final:
+      +tags: ["final"]
+      +schema: final

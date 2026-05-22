@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: nyc_taxi_raw_files
+    description: NYC TLC Parquet files copied from local raw_parquet into MinIO raw prefixes.
+    tables:
+      - name: yellow_tripdata
+        description: Yellow taxi raw Parquet files under raw/yellow.
+      - name: green_tripdata
+        description: Green taxi raw Parquet files under raw/green.
+      - name: fhv_tripdata
+        description: For-hire vehicle raw Parquet files under raw/fhv.
+      - name: fhvhv_tripdata
+        description: High-volume for-hire vehicle raw Parquet files under raw/fhvhv.

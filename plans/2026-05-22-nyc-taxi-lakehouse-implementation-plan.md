@@ -316,7 +316,7 @@ Expected: PASS.
 - Create: `nyc_taxi_analytics/tests/generic/test__timestamp_order.sql`
 - Create: `tests/test_dbt_project_contract.py`
 
-- [ ] **Step 1: Write failing tests for dbt structure and layer boundaries**
+- [x] **Step 1: Write failing tests for dbt structure and layer boundaries**
 
 ```python
 from pathlib import Path
@@ -347,13 +347,13 @@ def test_dbt_project_uses_raw_stage_final_tags():
     assert set(models) >= {"raw", "stage", "final"}
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_dbt_project_contract.py -q`
 
 Expected: FAIL because `nyc_taxi_analytics/` does not exist.
 
-- [ ] **Step 3: Implement dbt scaffold**
+- [x] **Step 3: Implement dbt scaffold**
 
 Use `dbt-spark` profile type `spark`, method `thrift`, host from `SPARK_THRIFT_HOST`, port from `SPARK_THRIFT_PORT`, schema `nyc_taxi`.
 
@@ -363,11 +363,11 @@ Configure models:
 - stage: materialized table, tagged `stage`
 - final: materialized table, tagged `final`
 
-- [ ] **Step 4: Implement raw models**
+- [x] **Step 4: Implement raw models**
 
 Each raw model reads from `parquet.\`{{ var('raw_<service>_path') }}\`` and adds `source_file`, `service_type`, `source_month`, and `ingested_at`.
 
-- [ ] **Step 5: Implement stage models**
+- [x] **Step 5: Implement stage models**
 
 Each stage model aliases source-specific names into conformed names and keeps service-specific audit fields.
 
@@ -377,7 +377,7 @@ Each stage model aliases source-specific names into conformed names and keeps se
 - dropoff >= pickup
 - pickup/dropoff locations not null
 
-- [ ] **Step 6: Implement final models**
+- [x] **Step 6: Implement final models**
 
 `fct__trip` selects one row per conformed trip from `stg__trip`.
 
@@ -387,7 +387,7 @@ Marts:
 - location-pair metrics
 - payment metrics
 
-- [ ] **Step 7: Run dbt project contract tests**
+- [x] **Step 7: Run dbt project contract tests**
 
 Run: `python3 -m pytest tests/test_dbt_project_contract.py -q`
 

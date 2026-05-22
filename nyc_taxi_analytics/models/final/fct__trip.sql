@@ -1,0 +1,22 @@
+select
+  trip_id,
+  service_type,
+  vendor_id,
+  dispatching_base_num,
+  pickup_at,
+  dropoff_at,
+  pickup_location_id,
+  dropoff_location_id,
+  passenger_count,
+  trip_distance_miles,
+  trip_duration_seconds,
+  fare_amount,
+  tip_amount,
+  tolls_amount,
+  total_amount,
+  payment_type,
+  shared_trip_flag,
+  wav_flag,
+  source_month,
+  source_file
+from {{ ref('stg__trip') }}

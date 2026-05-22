@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: raw__yellow_trip
+    description: Source-aligned yellow taxi trip records loaded from MinIO raw Parquet files.
+    columns:
+      - name: service_type
+        description: TLC service family for the source file.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow']
+      - name: source_file
+        description: Full input file path reported by Spark.
+        tests:
+          - not_null
+      - name: source_month
+        description: Source month parsed from the TLC filename.
+        tests:
+          - not_null
+  - name: raw__green_trip
+    description: Source-aligned green taxi trip records loaded from MinIO raw Parquet files.
+    columns:
+      - name: service_type
+        description: TLC service family for the source file.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['green']
+      - name: source_file
+        description: Full input file path reported by Spark.
+        tests:
+          - not_null
+      - name: source_month
+        description: Source month parsed from the TLC filename.
+        tests:
+          - not_null
+  - name: raw__fhv_trip
+    description: Source-aligned for-hire vehicle trip records loaded from MinIO raw Parquet files.
+    columns:
+      - name: service_type
+        description: TLC service family for the source file.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['fhv']
+      - name: source_file
+        description: Full input file path reported by Spark.
+        tests:
+          - not_null
+      - name: source_month
+        description: Source month parsed from the TLC filename.
+        tests:
+          - not_null
+  - name: raw__fhvhv_trip
+    description: Source-aligned high-volume for-hire vehicle trip records loaded from MinIO raw Parquet files.
+    columns:
+      - name: service_type
+        description: TLC service family for the source file.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['fhvhv']
+      - name: source_file
+        description: Full input file path reported by Spark.
+        tests:
+          - not_null
+      - name: source_month
+        description: Source month parsed from the TLC filename.
+        tests:
+          - not_null
