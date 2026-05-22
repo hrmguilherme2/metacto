@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DBT_PROFILES_DIR=/app/nyc_taxi_analytics
+
+COPY pyproject.toml /app/pyproject.toml
+COPY scripts /app/scripts
+COPY nyc_taxi_analytics /app/nyc_taxi_analytics
+
+RUN pip install --upgrade pip \
+    && pip install -e /app
+
+WORKDIR /app/nyc_taxi_analytics
+
+CMD ["dbt", "--version"]

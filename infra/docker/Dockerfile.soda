@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+COPY pyproject.toml /app/pyproject.toml
+COPY scripts /app/scripts
+COPY soda /app/soda
+
+RUN pip install --upgrade pip \
+    && pip install -e /app
+
+WORKDIR /app
+
+CMD ["python", "soda/run_soda_scan.py"]

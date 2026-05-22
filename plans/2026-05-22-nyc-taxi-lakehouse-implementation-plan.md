@@ -465,7 +465,7 @@ Expected: PASS.
 - Create: `infra/docker/env.example`
 - Create: `tests/test_infra_contract.py`
 
-- [ ] **Step 1: Write failing tests for Compose services**
+- [x] **Step 1: Write failing tests for Compose services**
 
 ```python
 from pathlib import Path
@@ -492,17 +492,17 @@ def test_env_example_declares_reuse_switches():
     assert "EXTERNAL_DOCKER_NETWORK" in env
 ```
 
-- [ ] **Step 2: Run tests to verify red**
+- [x] **Step 2: Run tests to verify red**
 
 Run: `python3 -m pytest tests/test_infra_contract.py -q`
 
 Expected: FAIL because Docker infra does not exist.
 
-- [ ] **Step 3: Implement Docker runtime**
+- [x] **Step 3: Implement Docker runtime**
 
 Compose must define MinIO, Polaris, Spark Thrift, dbt runner, Soda runner, and raw loader. Dockerfiles must include dependencies for dbt Spark, PySpark, pyarrow, pandas, and Soda Spark DataFrame scans.
 
-- [ ] **Step 4: Run infra contract tests**
+- [x] **Step 4: Run infra contract tests**
 
 Run: `python3 -m pytest tests/test_infra_contract.py -q`
 

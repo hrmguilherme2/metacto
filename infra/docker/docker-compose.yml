@@ -1,0 +1,134 @@
+services:
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  polaris:
+    image: apache/polaris:latest
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      POLARIS_DEFAULT_REALM: ${POLARIS_REALM:-gsoftware}
+      POLARIS_STORAGE_S3_PATH_STYLE_ACCESS: "true"
+      POLARIS_PERSISTENCE_TYPE: in-memory
+      POLARIS_BOOTSTRAP_CREDENTIALS: POLARIS,${POLARIS_CLIENT_ID:-root},${POLARIS_CLIENT_SECRET:-s3cr3t}
+      POLARIS_STORAGE_S3_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+    ports:
+      - "8181:8181"
+      - "8182:8182"
+    depends_on:
+      minio:
+        condition: service_started
+
+  spark-thrift:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.spark
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      SPARK_THRIFT_PORT: ${SPARK_THRIFT_PORT:-10000}
+      SPARK_WAREHOUSE_DIR: ${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse}
+    ports:
+      - "10000:10000"
+      - "4041:4040"
+    depends_on:
+      minio:
+        condition: service_started
+
+  dbt-runner:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.dbt
+    environment:
+      NYC_TAXI_BUCKET: ${NYC_TAXI_BUCKET:-nyc-taxi-lakehouse}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      SPARK_THRIFT_HOST: ${SPARK_THRIFT_HOST:-spark-thrift}
+      SPARK_THRIFT_PORT: ${SPARK_THRIFT_PORT:-10000}
+      DBT_TARGET: ${DBT_TARGET:-local}
+      DBT_SCHEMA: ${DBT_SCHEMA:-nyc_taxi}
+      DBT_THREADS: ${DBT_THREADS:-4}
+      DBT_PROFILES_DIR: /app/nyc_taxi_analytics
+    depends_on:
+      spark-thrift:
+        condition: service_started
+    volumes:
+      - dbt-artifacts:/app/nyc_taxi_analytics/target
+
+  minio-bootstrap:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.dbt
+    working_dir: /app
+    command:
+      - python
+      - scripts/load_raw_to_minio.py
+      - --raw-dir
+      - /app/raw_parquet
+      - --endpoint-url
+      - ${MINIO_ENDPOINT:-http://minio:9000}
+      - --bucket
+      - ${NYC_TAXI_BUCKET:-nyc-taxi-lakehouse}
+      - --access-key
+      - ${MINIO_ACCESS_KEY:-minioadmin}
+      - --secret-key
+      - ${MINIO_SECRET_KEY:-minioadmin}
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      NYC_TAXI_BUCKET: ${NYC_TAXI_BUCKET:-nyc-taxi-lakehouse}
+    volumes:
+      - ../../raw_parquet:/app/raw_parquet:ro
+    depends_on:
+      minio:
+        condition: service_started
+
+  soda-runner:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.soda
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      SPARK_WAREHOUSE_DIR: ${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse}
+      SODA_SAMPLES_LIMIT: ${SODA_SAMPLES_LIMIT:-20}
+    command:
+      - python
+      - soda/run_soda_scan.py
+      - --checks-dir
+      - soda/checks
+      - --artifacts-dir
+      - soda-artifacts
+    depends_on:
+      spark-thrift:
+        condition: service_started
+    volumes:
+      - soda-artifacts:/app/soda-artifacts
+
+volumes:
+  minio-data:
+  dbt-artifacts:
+  soda-artifacts:
+
+networks:
+  default:
+    name: ${EXTERNAL_DOCKER_NETWORK:-nyc-taxi-lakehouse}
