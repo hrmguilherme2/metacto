@@ -11,7 +11,10 @@ COPY pyproject.toml /app/pyproject.toml
 COPY scripts /app/scripts
 COPY nyc_taxi_analytics /app/nyc_taxi_analytics
 
-RUN pip install --upgrade pip \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --upgrade pip \
     && pip install -e /app
 
 WORKDIR /app/nyc_taxi_analytics

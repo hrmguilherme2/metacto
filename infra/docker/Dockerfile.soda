@@ -1,10 +1,20 @@
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    JAVA_HOME=/opt/java
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && ln -s /usr/lib/jvm/java-17-openjdk-* /opt/java \
+    && mkdir -p /opt/spark-extra-jars \
+    && rm -rf /var/lib/apt/lists/*
+
+ADD https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar /opt/spark-extra-jars/hadoop-aws-3.3.4.jar
+ADD https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar /opt/spark-extra-jars/aws-java-sdk-bundle-1.12.262.jar
 
 COPY pyproject.toml /app/pyproject.toml
 COPY scripts /app/scripts

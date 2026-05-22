@@ -28,9 +28,15 @@ models:
     raw:
       +tags: ["raw"]
       +schema: raw
+      +materialized: view
     stage:
       +tags: ["stage"]
       +schema: stage
+      +materialized: view
     final:
       +tags: ["final"]
       +schema: final
+      +materialized: table
+      +file_format: parquet
+      fct__trip:
+        +materialized: view

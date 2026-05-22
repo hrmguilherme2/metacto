@@ -18,6 +18,13 @@ def test_soda_runner_registers_expected_views():
         assert view in text
     assert "add_spark_session" in text
     assert "createOrReplaceTempView" in text
+    assert "CREATE OR REPLACE TEMP VIEW {view_name}" in text
+    assert "register_raw_views" in text
+    assert "register_stage_views" in text
+    assert "register_final_views" in text
+    assert "s3a://{bucket}/raw/yellow/*.parquet" in text
+    assert "warehouse_relation_path" in text
+    assert "spark.table(" not in text
 
 
 def test_sampler_writes_failed_check_column():
@@ -31,8 +38,11 @@ def test_soda_checks_include_expected_quality_dimensions():
     for expected in [
         "missing_count(pickup_at)",
         "invalid_count(service_type)",
-        "duplicate_percent(trip_id)",
+        "stage_trip_id_unique_ratio",
+        "final_trip_id_unique_ratio",
+        "APPROX_COUNT_DISTINCT",
         "avg_speed_mph",
         "final_trip_count_not_above_stage",
     ]:
         assert expected in all_checks
+    assert "duplicate_percent(trip_id)" not in all_checks

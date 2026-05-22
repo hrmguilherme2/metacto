@@ -1,7 +1,7 @@
 select
   VendorID,
-  lpep_pickup_datetime,
-  lpep_dropoff_datetime,
+  cast(lpep_pickup_datetime as timestamp) as lpep_pickup_datetime,
+  cast(lpep_dropoff_datetime as timestamp) as lpep_dropoff_datetime,
   store_and_fwd_flag,
   RatecodeID,
   PULocationID,

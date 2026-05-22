@@ -1,7 +1,7 @@
 select
   VendorID,
-  tpep_pickup_datetime,
-  tpep_dropoff_datetime,
+  cast(tpep_pickup_datetime as timestamp) as tpep_pickup_datetime,
+  cast(tpep_dropoff_datetime as timestamp) as tpep_dropoff_datetime,
   passenger_count,
   trip_distance,
   RatecodeID,

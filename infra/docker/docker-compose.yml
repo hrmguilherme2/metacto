@@ -6,8 +6,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${MINIO_API_PORT:-19000}:9000"
+      - "${MINIO_CONSOLE_PORT:-19001}:9001"
     volumes:
       - minio-data:/data
     healthcheck:
@@ -28,8 +28,8 @@ services:
       POLARIS_BOOTSTRAP_CREDENTIALS: POLARIS,${POLARIS_CLIENT_ID:-root},${POLARIS_CLIENT_SECRET:-s3cr3t}
       POLARIS_STORAGE_S3_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
     ports:
-      - "8181:8181"
-      - "8182:8182"
+      - "${POLARIS_API_PORT:-18181}:8181"
+      - "${POLARIS_MANAGEMENT_PORT:-18182}:8182"
     depends_on:
       minio:
         condition: service_started
@@ -45,8 +45,8 @@ services:
       SPARK_THRIFT_PORT: ${SPARK_THRIFT_PORT:-10000}
       SPARK_WAREHOUSE_DIR: ${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse}
     ports:
-      - "10000:10000"
-      - "4041:4040"
+      - "${SPARK_THRIFT_HOST_PORT:-11000}:10000"
+      - "${SPARK_UI_HOST_PORT:-14040}:4040"
     depends_on:
       minio:
         condition: service_started
@@ -70,6 +70,7 @@ services:
       spark-thrift:
         condition: service_started
     volumes:
+      - ../../nyc_taxi_analytics:/app/nyc_taxi_analytics
       - dbt-artifacts:/app/nyc_taxi_analytics/target
 
   minio-bootstrap:
@@ -106,10 +107,17 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile.soda
     environment:
+      NYC_TAXI_BUCKET: ${NYC_TAXI_BUCKET:-nyc-taxi-lakehouse}
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
       SPARK_WAREHOUSE_DIR: ${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse}
+      SPARK_MASTER: ${SODA_SPARK_MASTER:-local[4]}
+      SPARK_DRIVER_MEMORY: ${SODA_SPARK_DRIVER_MEMORY:-6g}
+      SPARK_EXECUTOR_MEMORY: ${SODA_SPARK_EXECUTOR_MEMORY:-6g}
+      SPARK_SQL_SHUFFLE_PARTITIONS: ${SODA_SPARK_SQL_SHUFFLE_PARTITIONS:-64}
+      SPARK_LOCAL_DIRS: ${SODA_SPARK_LOCAL_DIRS:-/tmp/spark-local}
+      DBT_SCHEMA: ${DBT_SCHEMA:-nyc_taxi}
       SODA_SAMPLES_LIMIT: ${SODA_SAMPLES_LIMIT:-20}
     command:
       - python

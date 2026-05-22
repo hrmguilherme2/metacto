@@ -359,9 +359,10 @@ Use `dbt-spark` profile type `spark`, method `thrift`, host from `SPARK_THRIFT_H
 
 Configure models:
 
-- raw: materialized table, tagged `raw`
-- stage: materialized table, tagged `stage`
-- final: materialized table, tagged `final`
+- raw: materialized view, tagged `raw`
+- stage: materialized view, tagged `stage`
+- final: aggregate marts materialized as Parquet tables, tagged `final`
+- `fct__trip`: materialized view over `stg__trip` to avoid rewriting the full 100M-row trip layer locally
 
 - [x] **Step 4: Implement raw models**
 
@@ -442,12 +443,12 @@ Add checks for:
 - service accepted values
 - timestamp order
 - non-negative distances and durations
-- duplicate thresholds
+- approximate trip-id uniqueness ratios with Spark `APPROX_COUNT_DISTINCT`
 - reconciliation between stage and final
 
 - [x] **Step 4: Implement Soda runner and sampler**
 
-The runner creates a Spark session, registers dbt tables as temp views, adds all SodaCL files, attaches the Spark session with `scan.add_spark_session`, writes logs, and exits non-zero on failed checks.
+The runner creates a tuned Spark session, registers raw/stage/fact temp views from raw lake paths and dbt-equivalent SQL, reads final marts from the dbt warehouse path, adds all SodaCL files, attaches the Spark session with `scan.add_spark_session`, writes logs, and exits non-zero on failed checks.
 
 - [x] **Step 5: Run Soda contract tests**
 

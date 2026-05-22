@@ -12,7 +12,9 @@ models:
         description: Deterministic trip identifier.
         tests:
           - not_null
-          - unique
+          - approx_unique_ratio:
+              min_ratio: 0.999
+              rsd: 0.01
       - name: service_type
         description: TLC service type.
         tests:

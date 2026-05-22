@@ -16,7 +16,14 @@ spec:
           command:
             - /bin/sh
             - -lc
-            - dbt deps --profiles-dir . --target ${DBT_TARGET} && dbt parse --profiles-dir . --target ${DBT_TARGET} && dbt build --profiles-dir . --target ${DBT_TARGET}
+            - |
+              set -e
+              dbt deps --profiles-dir . --target ${DBT_TARGET}
+              dbt debug --profiles-dir . --target ${DBT_TARGET}
+              dbt run --profiles-dir . --target ${DBT_TARGET}
+              dbt test --profiles-dir . --target ${DBT_TARGET}
+              dbt build --profiles-dir . --target ${DBT_TARGET}
+              dbt docs generate --profiles-dir . --target ${DBT_TARGET}
           envFrom:
             - configMapRef:
                 name: nyc-taxi-config

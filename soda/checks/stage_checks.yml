@@ -16,8 +16,16 @@ checks for stg_trip:
   - invalid_count(service_type) = 0:
       name: Stage service type is valid
       valid values: ["yellow", "green", "fhv", "fhvhv"]
-  - duplicate_percent(trip_id) < 1%:
-      name: Stage duplicate trip ids stay below threshold
+  - stage_trip_id_unique_ratio >= 0.999:
+      name: Stage trip ids are approximately unique
+      stage_trip_id_unique_ratio expression: |
+        CASE
+          WHEN COUNT(*) = 0 THEN 1.0
+          ELSE LEAST(
+            1.0,
+            CAST(APPROX_COUNT_DISTINCT(trip_id, 0.01) AS DOUBLE) / CAST(COUNT(*) AS DOUBLE)
+          )
+        END
   - row_count = 0:
       name: Stage pickup timestamp is not after dropoff timestamp
       filter: pickup_at > dropoff_at

@@ -12,6 +12,11 @@ data:
   SPARK_THRIFT_HOST: spark-thrift.nyc-taxi.svc.cluster.local
   SPARK_THRIFT_PORT: "10000"
   SPARK_WAREHOUSE_DIR: s3a://nyc-taxi-lakehouse/warehouse
+  SPARK_MASTER: local[4]
+  SPARK_DRIVER_MEMORY: 6g
+  SPARK_EXECUTOR_MEMORY: 6g
+  SPARK_SQL_SHUFFLE_PARTITIONS: "64"
+  SPARK_LOCAL_DIRS: /tmp/spark-local
   DBT_TARGET: local
   DBT_SCHEMA: nyc_taxi
   DBT_THREADS: "4"

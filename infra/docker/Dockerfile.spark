@@ -7,8 +7,12 @@ ENV SPARK_NO_DAEMONIZE=1 \
 
 RUN mkdir -p /opt/spark/logs /opt/spark/work-dir
 
+ADD https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar /opt/spark/jars/hadoop-aws-3.3.4.jar
+ADD https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar /opt/spark/jars/aws-java-sdk-bundle-1.12.262.jar
+ADD https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-3.5_2.12/1.6.1/iceberg-spark-runtime-3.5_2.12-1.6.1.jar /opt/spark/jars/iceberg-spark-runtime-3.5_2.12-1.6.1.jar
+
 COPY infra/docker/spark-defaults.conf /opt/spark/conf/spark-defaults.conf
 
 EXPOSE 10000 4040
 
-CMD ["/bin/bash", "-lc", "/opt/spark/sbin/start-thriftserver.sh --master local[*] --packages org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262,org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.6.1 --conf spark.hadoop.fs.s3a.endpoint=${MINIO_ENDPOINT:-http://minio:9000} --conf spark.hadoop.fs.s3a.access.key=${MINIO_ACCESS_KEY:-minioadmin} --conf spark.hadoop.fs.s3a.secret.key=${MINIO_SECRET_KEY:-minioadmin} --conf spark.hadoop.fs.s3a.path.style.access=true --conf spark.hadoop.fs.s3a.connection.ssl.enabled=false --hiveconf hive.server2.thrift.port=${SPARK_THRIFT_PORT:-10000} && tail -F /opt/spark/logs/*"]
+CMD ["/bin/bash", "-lc", "/opt/spark/sbin/start-thriftserver.sh --master local[*] --conf spark.sql.warehouse.dir=${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse} --conf spark.hadoop.fs.s3a.endpoint=${MINIO_ENDPOINT:-http://minio:9000} --conf spark.hadoop.fs.s3a.access.key=${MINIO_ACCESS_KEY:-minioadmin} --conf spark.hadoop.fs.s3a.secret.key=${MINIO_SECRET_KEY:-minioadmin} --conf spark.hadoop.fs.s3a.path.style.access=true --conf spark.hadoop.fs.s3a.connection.ssl.enabled=false --hiveconf hive.server2.thrift.port=${SPARK_THRIFT_PORT:-10000} && tail -F /opt/spark/logs/*"]
