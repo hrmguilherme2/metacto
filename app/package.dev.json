@@ -1,0 +1,28 @@
+{
+  "_comment": "Reference manifest of dependencies needed for LOCAL DEVELOPMENT. These are not in package.json because @gsoftware/* are workspace-only packages that don't exist on the npm registry — npm/pnpm cannot install them when Vercel deploys this repo. To work on src/ locally, either (a) develop inside the gsoftware/osdk-ts monorepo (recommended), or (b) symlink this directory into pnpm-workspace.yaml.",
+  "_for_local_dev": {
+    "dependencies": {
+      "@blueprintjs/core": "^6.10.0",
+      "@blueprintjs/icons": "^6.7.0",
+      "@gsoftware/api": "workspace:~",
+      "@gsoftware/client": "workspace:~",
+      "@gsoftware/oauth": "workspace:~",
+      "@gsoftware/react": "workspace:~",
+      "@gsoftware/react-components": "workspace:~",
+      "@vitejs/plugin-react": "^4.7.0",
+      "maplibre-gl": "^5.7.1",
+      "react": "^18.3.1",
+      "react-dom": "^18.3.1",
+      "react-map-gl": "^8.0.4",
+      "vite": "^6.3.6"
+    },
+    "devDependencies": {
+      "@types/geojson": "^7946.0.16",
+      "@types/node": "^18.19.124",
+      "@types/react": "^18.3.24",
+      "@types/react-dom": "^18.3.7",
+      "typescript": "~5.5.4",
+      "vitest": "^3.2.4"
+    }
+  }
+}

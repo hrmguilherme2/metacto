@@ -2,48 +2,13 @@
   "name": "metacto-app",
   "private": true,
   "version": "0.0.1",
-  "description": "NYC taxi ontology dashboard — Vercel-deployable SPA + serverless token broker",
+  "description": "NYC taxi ontology dashboard — Vercel deploy artifact (static SPA + token-broker function)",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
-  "scripts": {
-    "build": "vite build",
-    "clean": "rm -rf build tsconfig.tsbuildinfo",
-    "codegen": "node ../../gsoftware/osdk-ts/packages/cli.cmd.typescript/bin/osdk-unstable-typescript.mjs generate --outDir src/generatedNoCheck2 --ontologyPath ontology.json --version dev --internal --packageType module --clean",
-    "codegen-from-server": "node ../../gsoftware/osdk-ts/packages/cli.cmd.typescript/bin/osdk-unstable-typescript.mjs generate --stack ${GSOFTWARE_STACK_URL} --client-id ${GSOFTWARE_OSDK_CLIENT_ID} --client-secret ${GSOFTWARE_OSDK_CLIENT_SECRET} --identity-url ${GSOFTWARE_IDENTITY_URL:-$GSOFTWARE_STACK_URL} --ontologyRid ${GSOFTWARE_ONTOLOGY_RID} --outDir src/generatedNoCheck2 --ontologyWritePath ontology.json --version dev --internal --beta --packageType module --clean",
-    "deploy:ontology": "node scripts/deploy-ontology-draft.mjs",
-    "dev": "vite",
-    "preview": "vite preview",
-    "purge:ontology": "node scripts/purge-nyctaxi-ontology.mjs",
-    "refresh:ontology": "pnpm run deploy:ontology && pnpm run codegen-from-server",
-    "reset:ontology": "pnpm run purge:ontology && pnpm run refresh:ontology",
-    "test": "vitest run --pool=forks",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
-  },
-  "dependencies": {
-    "@blueprintjs/core": "^6.10.0",
-    "@blueprintjs/icons": "^6.7.0",
-    "@gsoftware/api": "workspace:~",
-    "@gsoftware/client": "workspace:~",
-    "@gsoftware/oauth": "workspace:~",
-    "@gsoftware/react": "workspace:~",
-    "@gsoftware/react-components": "workspace:~",
-    "@vitejs/plugin-react": "^4.7.0",
-    "maplibre-gl": "^5.7.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-map-gl": "^8.0.4",
-    "vite": "^6.3.6"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "@types/geojson": "^7946.0.16",
-    "@types/node": "^18.19.124",
-    "@types/react": "^18.3.24",
-    "@types/react-dom": "^18.3.7",
-    "@vercel/node": "^3.2.0",
-    "typescript": "~5.5.4",
-    "vitest": "^3.2.4"
+    "@vercel/node": "^3.2.0"
   }
 }
