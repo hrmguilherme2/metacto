@@ -1,22 +1,27 @@
-# Vercel deploys this directory. We deploy build/site (static) + api/
+# Vercel deploys this directory. We ship build/site (static) + api/
 # (serverless functions); everything below is unnecessary on the edge.
+#
+# Patterns starting with `/` are anchored to the deploy root (app/).
+# Bare patterns are recursive and would clobber files inside build/site.
 
-src
-public
-scripts
-playwright
-postman
-test-results
+# Source + tooling (anchored — must not match anything inside build/site/)
+/src
+/public
+/scripts
+/playwright
+/postman
+/test-results
+/index.html
+/vite.config.mts
+/vitest.config.mts
+/tsconfig.json
+/ontology.json
+/README.md
 
-ontology.json
-tsconfig.json
-vitest.config.mts
-vite.config.mts
-index.html
-
-# Local-only artifacts
+# Local-only artifacts (safe to recurse — these names never appear inside build/site)
 node_modules
 .turbo
+.vercel
 .env
 .env.local
 .env.*.local
