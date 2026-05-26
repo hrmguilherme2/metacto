@@ -1,0 +1,146 @@
+@startuml NYC_Taxi_Lakehouse_End_To_End_Sequence
+title NYC Taxi Lakehouse — End-to-End Sequential Flow
+
+skinparam sequence {
+  ArrowColor #2C3E50
+  BoxBorderColor #7F8C8D
+  ParticipantBorderColor #2C3E50
+  ParticipantBackgroundColor #ECF0F1
+  ActorBorderColor #2C3E50
+  LifeLineBorderColor #95A5A6
+  GroupBorderColor #2C3E50
+}
+
+actor "Data Engineer" as engineer #LightSteelBlue
+actor "Analytics User" as analyst #LightSalmon
+
+box "01 · Source Files" #D6EAF8
+  participant "raw_parquet/\n(read-only mount)" as rawfs
+end box
+
+box "02 · Ingestion" #D5F5E3
+  participant "Raw Loader\nPython + boto3" as loader
+end box
+
+box "03 · Lake Storage" #FEF9E7
+  database "MinIO Raw Zone\nraw/<svc>/*.parquet" as minio_raw
+  database "MinIO Warehouse\nwarehouse/*.db/*" as minio_wh
+  collections "Artifacts\nSoda + dbt" as artifacts
+end box
+
+box "04 · Transform Runtime" #EAECEE
+  participant "dbt Runner\nnyc_taxi_analytics" as dbt
+  participant "Spark Thrift\nServer :11000" as spark
+end box
+
+box "05 · Raw Layer" #EBF5FB
+  database "nyc_taxi_raw\nraw__yellow/green/fhv/fhvhv" as raw
+end box
+
+box "06 · Stage Layer" #E9F7EF
+  database "nyc_taxi_stage\nstg__* + stg__trip" as stage
+end box
+
+box "08 · Quality Gates" #F5EEF8
+  participant "dbt Tests\nnot_null · accepted_values\nnon_negative · approx_unique" as dbt_tests
+  participant "Soda Runner\nSoda Core + PySpark" as soda
+end box
+
+box "07 · Final Layer" #FDEDEC
+  database "nyc_taxi_final\nfct__trip + mrt__*" as final
+end box
+
+box "09 · Consumption" #F2F3F4
+  participant "SQL Client / BI Tool\nJDBC HiveServer2" as client
+end box
+
+' ══════════════════════════════════════════════════════
+== [01 → 02] Source → Ingestion ==
+' ══════════════════════════════════════════════════════
+engineer -> loader : Start pipeline\n(run_compose_pipeline.sh or K8s raw-loader Job)
+loader -> rawfs : Read Yellow / Green / FHV / HVFHV Parquet
+loader -> minio_raw : Upload raw/<service>/*.parquet via S3 API
+
+' ══════════════════════════════════════════════════════
+== [03 → 04] Storage → Transform Runtime ==
+' ══════════════════════════════════════════════════════
+engineer -> dbt : dbt debug
+dbt -> spark : Validate Thrift connection (port 10000)
+spark --> dbt : Connection OK
+
+engineer -> dbt : dbt run (or dbt build)
+dbt -> spark : Compile + submit raw model SQL
+
+' ══════════════════════════════════════════════════════
+== [04 → 05] Transform → Raw Layer ==
+' ══════════════════════════════════════════════════════
+spark -> minio_raw : Read Parquet via S3A
+spark -> raw : CREATE OR REPLACE VIEW raw__yellow_trip
+spark -> raw : CREATE OR REPLACE VIEW raw__green_trip
+spark -> raw : CREATE OR REPLACE VIEW raw__fhv_trip
+spark -> raw : CREATE OR REPLACE VIEW raw__fhvhv_trip
+note right of raw
+  + source_file, source_month, service_type, ingested_at
+  + timestamp_ntz → timestamp cast for Hive compat
+end note
+
+' ══════════════════════════════════════════════════════
+== [05 → 06] Raw → Stage Layer ==
+' ══════════════════════════════════════════════════════
+dbt -> spark : Submit stage model SQL
+spark -> raw : Read raw__yellow / green / fhv / fhvhv
+spark -> stage : CREATE OR REPLACE VIEW stg__yellow/green/fhv/fhvhv
+spark -> stage : CREATE OR REPLACE VIEW stg__trip\n(union + core filters)
+note right of stage
+  + standardize columns & payment_type
+  + deterministic trip_id (hash)
+  + trip_duration_seconds
+  + filter impossible/missing core facts
+end note
+
+' ══════════════════════════════════════════════════════
+== [08a] dbt Quality Gate (inline with build) ==
+' ══════════════════════════════════════════════════════
+engineer -> dbt_tests : dbt test (or dbt build runs tests automatically)
+dbt_tests -> spark : not_null, accepted_values,\nnon_negative, timestamp_order,\napprox_unique_ratio
+spark -> raw : Validate raw lineage / service fields
+spark -> stage : Validate conformed trip constraints
+spark --> dbt_tests : PASS / WARN / ERROR
+dbt_tests --> engineer : Test results summary
+
+' ══════════════════════════════════════════════════════
+== [06 → 07] Stage → Final Layer ==
+' ══════════════════════════════════════════════════════
+dbt -> spark : Submit final model SQL
+spark -> stage : Read stg__trip
+spark -> final : CREATE OR REPLACE VIEW fct__trip
+spark -> final : INSERT OVERWRITE mrt__daily_service_metrics
+spark -> final : INSERT OVERWRITE mrt__location_pair_metrics
+spark -> final : INSERT OVERWRITE mrt__payment_metrics
+spark -> minio_wh : Persist marts as Parquet tables
+
+' ══════════════════════════════════════════════════════
+== [08b] Soda Quality Gate (post-build scan) ==
+' ══════════════════════════════════════════════════════
+engineer -> soda : Run Soda scan\n(Compose service or K8s Job)
+soda -> minio_raw : Read raw Parquet via S3A
+soda -> minio_wh : Read final mart Parquet via S3A
+soda -> soda : Register raw temp views (PySpark SQL)
+soda -> soda : Register stage temp views (dbt-equivalent SQL)
+soda -> soda : Register fct temp view + mart views
+soda -> soda : Execute 51 SodaCL checks\n(presence · completeness · validity\nreasonableness · reconciliation\napprox-uniqueness via APPROX_COUNT_DISTINCT)
+soda -> artifacts : Write soda_scan.log + failed-row CSV samples
+soda --> engineer : ✅ 51/51 checks passed
+
+' ══════════════════════════════════════════════════════
+== [07 → 09] Final Layer → Consumption ==
+' ══════════════════════════════════════════════════════
+analyst -> client : Write SQL against nyc_taxi_final
+client -> spark : JDBC → HiveServer2 localhost:11000
+spark -> final : Query fct__trip / mrt__* relations
+spark --> client : Result set
+client --> analyst : Dashboard / ad-hoc answer
+
+engineer -> client : (optional) dbt docs serve\nCatalog + lineage at localhost:8080
+
+@enduml

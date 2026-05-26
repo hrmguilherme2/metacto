@@ -1,6 +1,7 @@
 select
   cast(pickup_at as date) as service_date,
   service_type,
+  {{ taxi_service_type_label('service_type') }} as service_type_label,
   count(*) as trip_count,
   sum(coalesce(passenger_count, 0)) as passenger_count,
   sum(coalesce(trip_distance_miles, 0)) as total_distance_miles,

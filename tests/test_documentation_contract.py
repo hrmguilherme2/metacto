@@ -33,6 +33,7 @@ def test_compose_pipeline_runs_dbt_lifecycle_commands():
     script = Path("scripts/run_compose_pipeline.sh").read_text(encoding="utf-8")
     for command in [
         "dbt debug",
+        "dbt seed",
         "dbt run",
         "dbt test",
         "dbt build",

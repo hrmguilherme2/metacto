@@ -1,6 +1,7 @@
 select
   trip_id,
   service_type,
+  {{ taxi_service_type_label('service_type') }} as service_type_label,
   vendor_id,
   dispatching_base_num,
   pickup_at,
@@ -15,6 +16,10 @@ select
   tolls_amount,
   total_amount,
   payment_type,
+  case
+    when payment_type is null then null
+    else {{ taxi_payment_type_label('payment_type') }}
+  end as payment_type_label,
   shared_trip_flag,
   wav_flag,
   source_month,

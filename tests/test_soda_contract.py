@@ -16,6 +16,13 @@ def test_soda_runner_registers_expected_views():
     text = Path("soda/run_soda_scan.py").read_text(encoding="utf-8")
     for view in ["raw_yellow_trip", "stg_trip", "fct_trip", "mrt_daily_service_metrics"]:
         assert view in text
+    for view in [
+        "mrt_dropoff_zone_metrics",
+        "mrt_zone_pair_flow",
+        "mrt_zone_hour_state",
+        "mrt_zone_payment_state",
+    ]:
+        assert view in text
     assert "add_spark_session" in text
     assert "createOrReplaceTempView" in text
     assert "CREATE OR REPLACE TEMP VIEW {view_name}" in text
@@ -43,6 +50,10 @@ def test_soda_checks_include_expected_quality_dimensions():
         "APPROX_COUNT_DISTINCT",
         "avg_speed_mph",
         "final_trip_count_not_above_stage",
+        "pickup_zone_locations_resolve",
+        "zone_hour_state_geometry_present",
+        "zone_pair_flow_locations_resolve",
+        "zone_payment_state_pickup_locations_resolve",
     ]:
         assert expected in all_checks
     assert "duplicate_percent(trip_id)" not in all_checks

@@ -23,9 +23,16 @@ RAW_PATH_TEMPLATES = {
 }
 
 FINAL_MART_VIEWS = {
+    "dim__taxi_zone": "dim_taxi_zone",
     "mrt__daily_service_metrics": "mrt_daily_service_metrics",
+    "mrt__dropoff_zone_metrics": "mrt_dropoff_zone_metrics",
     "mrt__location_pair_metrics": "mrt_location_pair_metrics",
     "mrt__payment_metrics": "mrt_payment_metrics",
+    "mrt__pickup_zone_metrics": "mrt_pickup_zone_metrics",
+    "mrt__trip_volume_timegrain": "mrt_trip_volume_timegrain",
+    "mrt__zone_hour_state": "mrt_zone_hour_state",
+    "mrt__zone_pair_flow": "mrt_zone_pair_flow",
+    "mrt__zone_payment_state": "mrt_zone_payment_state",
 }
 
 

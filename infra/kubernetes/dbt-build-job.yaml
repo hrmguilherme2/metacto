@@ -23,6 +23,7 @@ spec:
               dbt run --profiles-dir . --target ${DBT_TARGET}
               dbt test --profiles-dir . --target ${DBT_TARGET}
               dbt build --profiles-dir . --target ${DBT_TARGET}
+              dbt run-operation publish_final_layer_to_postgres --profiles-dir . --target ${DBT_TARGET}
               dbt docs generate --profiles-dir . --target ${DBT_TARGET}
           envFrom:
             - configMapRef:

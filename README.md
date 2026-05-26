@@ -1,6 +1,75 @@
 # NYC Taxi Lakehouse Analytics
 
-This repository contains a local analytics platform for NYC Taxi and Limousine Commission Trip Record Data. It implements a medallion lakehouse with dbt transformations on Spark and Soda data quality checks.
+## Overview
+
+NYC Taxi Analytics empowers operations teams to streamline taxi-fleet decisions,
+enhance demand forecasting, and potentially reduce operational blind spots by
+intelligently transforming high-volume TLC trip records into curated business
+signals. Using a medallion lakehouse and an ontology layer, this platform
+surfaces zone-level operational improvements and executes investigation actions
+while maintaining human-in-the-loop on complex decisions.
+
+Operations teams often struggle with improving zone-level service due to the
+volume and update frequency of trip records — making manual scenario testing
+across yellow, green, FHV, and HVFHV services strenuous and unreliable.
+Improving these processes typically involves complicated business logic
+(demand tiering, operating-state classification, payment-anomaly detection)
+that is difficult to encode into ad-hoc SQL alone.
+
+Given the large downstream impact of zone-level process changes (driver
+incentives, investigation queues, priority overrides), there needs to be
+accessible and configurable guardrails (dbt tests, Soda Core checks),
+granular and traceable audits (dbt docs lineage, Postgres mirror), and
+justifications on decisions made (ontology action reasons captured on
+`createZoneInvestigation` and `setZonePriority`).
+
+This application includes components to address common pain points and
+streamline operational analytics — impacting KPIs such as cost per active
+zone-hour, demand-shock response time, and payment anomaly detection rate.
+
+### Key Features
+
+- **Efficient Trip-Log Mining**: Rapidly extract value from raw TLC parquet
+  logs to uncover hidden inefficiencies across zones, hours, and service
+  types — enabling root-cause analysis through `TaxiZone`-anchored
+  visualizations and a customizable, user-friendly mining experience powered
+  by `mrt__zone_hour_state`, `mrt__zone_pair_flow`, and
+  `mrt__trip_volume_timegrain`.
+
+- **Intelligent Task Automation**: Deploy ontology actions
+  (`createZoneInvestigation`, `setZonePriority`) to autonomously surface and
+  route zone-level operational tasks to operators, effectively scaling
+  operations and reducing errors — while operators stay focused on the
+  highest-impact zones flagged by `DemandShockEvent`.
+
+- **Continuous Process Improvement**: Analyze trip logs from yellow, green,
+  FHV, and HVFHV source systems to identify bottlenecks, compute
+  performance metrics (`avg_tip_ratio`, `avg_amount_per_mile`, `demand_tier`,
+  `operating_state`), and optimize service through data-driven corrective
+  actions that propagate from the dbt final layer into the Ontology.
+
+![NYC Taxi Lakehouse Analytics](assets/image.png)
+
+## Implementation
+
+The platform is organized as five sequential stages — **Dataset → Pipeline →
+Ontology → Function · Application** — that mirror the implementation cards
+shown in the reference workspaces. The diagram below is laid out
+**right → left**: upstream stages (Dataset) sit on the right, and downstream
+consumers (Function, Application) sit on the left.
+
+
+![NYC Taxi Lakehouse Analytics](assets/application.png)
+
+| Stage | Implements |
+|---|---|
+| **Dataset** | Static TLC parquet (`raw_parquet/yellow,green,fhv,fhvhv_tripdata_*.parquet`) plus zone reference assets (`taxi_zone_lookup.csv`, `taxi_zones.geojson`) loaded into MinIO under `s3://nyc-taxi-lakehouse/raw/`. |
+| **Pipeline** | `nyc_taxi_analytics` dbt project on Spark Thrift — `raw` (views) → `stage` (views) → `final` (Parquet marts). Quality gates via dbt tests and 51 SodaCL checks. `publish_final_to_postgres` macro mirrors the final layer. |
+| **Ontology** | 9 entity types, 1 event type (`DemandShockEvent`), 2 value types, and FK-backed relations federated over `nyc_taxi_final`. `TaxiZone` exposes `tripCountSeries` and `totalRevenueSeries` timeseries. |
+| **Function** | Derived properties — `service_type_label`, `payment_type_label`, `demand_tier`, `operating_state`, `recommended_action`, and economics rollups — materialized in the final layer for the Ontology to expose. |
+| **Application** | NYC Taxi Operations Workspace (choropleth, demand time series, OD pairs, payment analytics) and the Zone Investigation Workflow driven by `createZoneInvestigation` / `setZonePriority` ontology actions. |
+
+---
 
 ## Architecture
 
@@ -182,10 +251,3 @@ Expected artifacts:
 
 - `soda-artifacts/soda_scan.log`
 - `soda-artifacts/samples/*.csv`
-
-## Plans
-
-Implementation details are documented under `plans/`:
-
-- `plans/2026-05-22-nyc-taxi-lakehouse-spec.md`
-- `plans/2026-05-22-nyc-taxi-lakehouse-implementation-plan.md`

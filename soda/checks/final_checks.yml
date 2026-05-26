@@ -52,8 +52,166 @@ checks for mrt_location_pair_metrics:
   - missing_count(dropoff_location_id) = 0:
       name: Location pair dropoff location is present
 
+checks for mrt_dropoff_zone_metrics:
+  - row_count > 0:
+      name: Dropoff zone metrics are present
+  - missing_count(dropoff_zone_metric_id) = 0:
+      name: Dropoff zone metric id is present
+  - missing_count(service_type) = 0:
+      name: Dropoff zone service type is present
+  - missing_count(dropoff_location_id) = 0:
+      name: Dropoff zone location id is present
+  - invalid_count(service_type) = 0:
+      name: Dropoff zone service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - min(trip_count) >= 0:
+      name: Dropoff zone trip count is non-negative
+
 checks for mrt_payment_metrics:
   - row_count > 0:
       name: Payment metrics are present
+  - missing_count(payment_metric_id) = 0:
+      name: Payment metric id is present
+  - missing_count(service_type) = 0:
+      name: Payment service type is present
   - missing_count(payment_type) = 0:
       name: Payment type is present
+  - invalid_count(service_type) = 0:
+      name: Payment service type is valid
+      valid values: ["yellow", "green"]
+  - min(trip_count) >= 0:
+      name: Payment trip count is non-negative
+
+checks for dim_taxi_zone:
+  - row_count > 0:
+      name: Taxi zones are present
+  - missing_count(location_id) = 0:
+      name: Taxi zone location id is present
+  - duplicate_count(location_id) = 0:
+      name: Taxi zone location id is unique
+  - missing_count(borough) = 0:
+      name: Taxi zone borough is present
+  - missing_count(zone_name) = 0:
+      name: Taxi zone name is present
+
+checks for mrt_trip_volume_timegrain:
+  - row_count > 0:
+      name: Trip volume timegrain metrics are present
+  - missing_count(bucket_id) = 0:
+      name: Trip volume bucket id is present
+  - missing_count(grain) = 0:
+      name: Trip volume grain is present
+  - missing_count(bucket_start) = 0:
+      name: Trip volume bucket start is present
+  - invalid_count(grain) = 0:
+      name: Trip volume grain is valid
+      valid values: ["hour", "day", "week"]
+  - invalid_count(service_type) = 0:
+      name: Trip volume service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - min(trip_count) >= 0:
+      name: Trip volume count is non-negative
+
+checks for mrt_pickup_zone_metrics:
+  - row_count > 0:
+      name: Pickup zone metrics are present
+  - missing_count(pickup_zone_metric_id) = 0:
+      name: Pickup zone metric id is present
+  - missing_count(service_type) = 0:
+      name: Pickup zone service type is present
+  - missing_count(pickup_location_id) = 0:
+      name: Pickup zone location id is present
+  - missing_count(pickup_borough) = 0:
+      name: Pickup zone borough is present
+  - missing_count(pickup_zone_name) = 0:
+      name: Pickup zone name is present
+  - missing_count(pickup_service_zone) = 0:
+      name: Pickup service zone is present
+  - invalid_count(service_type) = 0:
+      name: Pickup zone service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - min(trip_count) >= 0:
+      name: Pickup zone trip count is non-negative
+  - pickup_zone_locations_resolve = 0:
+      name: Pickup zone location ids resolve to taxi zone dimension
+      pickup_zone_locations_resolve query: |
+        SELECT COUNT(*) AS pickup_zone_locations_resolve
+        FROM mrt_pickup_zone_metrics metrics
+        LEFT JOIN dim_taxi_zone zone
+          ON metrics.pickup_location_id = zone.location_id
+        WHERE zone.location_id IS NULL
+
+checks for mrt_zone_pair_flow:
+  - row_count > 0:
+      name: Zone pair flow metrics are present
+  - missing_count(zone_pair_flow_id) = 0:
+      name: Zone pair flow id is present
+  - missing_count(service_type) = 0:
+      name: Zone pair service type is present
+  - invalid_count(service_type) = 0:
+      name: Zone pair service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - min(trip_count) >= 0:
+      name: Zone pair trip count is non-negative
+  - zone_pair_flow_locations_resolve = 0:
+      name: Zone pair pickup and dropoff location ids resolve to taxi zone dimension
+      zone_pair_flow_locations_resolve query: |
+        SELECT COUNT(*) AS zone_pair_flow_locations_resolve
+        FROM mrt_zone_pair_flow flow
+        LEFT JOIN dim_taxi_zone pickup_zone
+          ON flow.pickup_location_id = pickup_zone.location_id
+        LEFT JOIN dim_taxi_zone dropoff_zone
+          ON flow.dropoff_location_id = dropoff_zone.location_id
+        WHERE pickup_zone.location_id IS NULL
+          OR dropoff_zone.location_id IS NULL
+
+checks for mrt_zone_hour_state:
+  - row_count > 0:
+      name: Zone hour states are present
+  - missing_count(zone_hour_state_id) = 0:
+      name: Zone hour state id is present
+  - missing_count(service_type) = 0:
+      name: Zone hour state service type is present
+  - missing_count(bucket_start) = 0:
+      name: Zone hour bucket start is present
+  - invalid_count(service_type) = 0:
+      name: Zone hour service type is valid
+      valid values: ["yellow", "green", "fhv", "fhvhv"]
+  - invalid_count(demand_tier) = 0:
+      name: Zone hour demand tier is valid
+      valid values: ["High", "Medium", "Low"]
+  - invalid_count(operating_state) = 0:
+      name: Zone hour operating state is valid
+      valid values: ["CongestedZone", "HighDemandZone", "AirportPeakZone", "NormalZone"]
+  - min(trip_count) >= 0:
+      name: Zone hour trip count is non-negative
+  - zone_hour_state_geometry_present > 0:
+      name: Zone hour states include ontology-backed map geometry
+      zone_hour_state_geometry_present query: |
+        SELECT COUNT(*) AS zone_hour_state_geometry_present
+        FROM mrt_zone_hour_state
+        WHERE geometry_geojson IS NOT NULL
+
+checks for mrt_zone_payment_state:
+  - row_count > 0:
+      name: Zone payment states are present
+  - missing_count(zone_payment_state_id) = 0:
+      name: Zone payment state id is present
+  - missing_count(service_type) = 0:
+      name: Zone payment service type is present
+  - invalid_count(service_type) = 0:
+      name: Zone payment service type is valid
+      valid values: ["yellow", "green"]
+  - invalid_count(payment_state) = 0:
+      name: Zone payment state is valid
+      valid values: ["CashTipAnomaly", "HighTipZone", "NormalPaymentMix"]
+  - min(trip_count) >= 0:
+      name: Zone payment trip count is non-negative
+  - zone_payment_state_pickup_locations_resolve = 0:
+      name: Zone payment pickup location ids resolve to taxi zone dimension
+      zone_payment_state_pickup_locations_resolve query: |
+        SELECT COUNT(*) AS zone_payment_state_pickup_locations_resolve
+        FROM mrt_zone_payment_state payment
+        LEFT JOIN dim_taxi_zone zone
+          ON payment.pickup_location_id = zone.location_id
+        WHERE zone.location_id IS NULL

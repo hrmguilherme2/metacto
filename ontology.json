@@ -1,0 +1,3856 @@
+{
+  "actionTypes": {
+    "createZoneInvestigation": {
+      "apiName": "createZoneInvestigation",
+      "operations": [
+        {
+          "objectTypeApiName": "ZoneHourState",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "assignee": {
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "assignee",
+          "required": false,
+          "typeClasses": []
+        },
+        "reason": {
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "reason",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.gs.action.workspace.1055.createZoneInvestigation",
+      "status": "EXPERIMENTAL",
+      "displayName": "Create Zone Investigation"
+    },
+    "setZonePriority": {
+      "apiName": "setZonePriority",
+      "operations": [
+        {
+          "objectTypeApiName": "ZoneHourState",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "priority": {
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "priority",
+          "required": true,
+          "typeClasses": []
+        },
+        "reason": {
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "reason",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.gs.action.workspace.1055.setZonePriority",
+      "status": "EXPERIMENTAL",
+      "displayName": "Set Zone Priority"
+    }
+  },
+  "interfaceTypes": {},
+  "objectTypes": {
+    "DemandShockEvent": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [],
+      "objectType": {
+        "apiName": "DemandShockEvent",
+        "displayName": "Demand Shock Event",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Demand Shock Events",
+        "primaryKey": "eventId",
+        "properties": {
+          "centroidLatitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.centroidLatitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Latitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Latitude sourced from nyc_taxi_final.mrt__zone_hour_state.centroid_latitude."
+            }
+          },
+          "centroidLongitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.centroidLongitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Longitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Longitude sourced from nyc_taxi_final.mrt__zone_hour_state.centroid_longitude."
+            }
+          },
+          "demandTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.demandTier",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Demand Tier",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Demand Tier sourced from nyc_taxi_final.mrt__zone_hour_state.demand_tier."
+            }
+          },
+          "eventId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.eventId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Event ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Event ID sourced from nyc_taxi_final.mrt__zone_hour_state.zone_hour_state_id."
+            }
+          },
+          "eventTime": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.eventTime",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Event Time",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Event Time sourced from nyc_taxi_final.mrt__zone_hour_state.bucket_start."
+            }
+          },
+          "operatingState": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.operatingState",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Operating State",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Operating State sourced from nyc_taxi_final.mrt__zone_hour_state.operating_state."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_location_id."
+            }
+          },
+          "pickupZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.pickupZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Name",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Name sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_zone_name."
+            }
+          },
+          "recommendedAction": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.recommendedAction",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Recommended Action",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Recommended Action sourced from nyc_taxi_final.mrt__zone_hour_state.recommended_action."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__zone_hour_state.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__zone_hour_state.trip_count."
+            }
+          },
+          "zoneHourStateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DemandShockEvent.zoneHourStateId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Zone Hour State ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Zone Hour State ID sourced from nyc_taxi_final.mrt__zone_hour_state.zone_hour_state_id."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.DemandShockEvent",
+        "status": "ACTIVE",
+        "titleProperty": "operatingState",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "EVENT",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Event view over hourly zone states where operating state changes can trigger action."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "DropoffZoneMetric": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "dropoffZoneMetricTaxiZone",
+          "cardinality": "ONE",
+          "displayName": "dropoffZoneMetricTaxiZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.DropoffZoneMetric.dropoffZoneMetricTaxiZone",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "DropoffZoneMetric"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Dropoff Metrics links TaxiZone to DropoffZoneMetric through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "DropoffZoneMetric",
+        "displayName": "Dropoff Zone Metric",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Dropoff Zone Metrics",
+        "primaryKey": "dropoffZoneMetricId",
+        "properties": {
+          "avgAmountPerMile": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.avgAmountPerMile",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Amount Per Mile",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Amount Per Mile sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.avg_amount_per_mile."
+            }
+          },
+          "avgFareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.avgFareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Fare Amount sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.avg_fare_amount."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.avg_total_amount."
+            }
+          },
+          "avgTripDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.avgTripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Trip Duration Seconds sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.avg_trip_duration_seconds."
+            }
+          },
+          "dropoffBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.dropoffBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Borough",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Borough sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.dropoff_borough."
+            }
+          },
+          "dropoffLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.dropoffLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Location ID sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.dropoff_location_id."
+            }
+          },
+          "dropoffServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.dropoffServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Service Zone",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Service Zone sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.dropoff_service_zone."
+            }
+          },
+          "dropoffZoneMetricId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.dropoffZoneMetricId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Zone Metric ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Zone Metric ID sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.dropoff_zone_metric_id."
+            }
+          },
+          "dropoffZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.dropoffZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Zone Name",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Zone Name sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.dropoff_zone_name."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.DropoffZoneMetric.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__dropoff_zone_metrics.trip_count."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.DropoffZoneMetric",
+        "status": "ACTIVE",
+        "titleProperty": "dropoffZoneName",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer dropoff-zone demand and revenue aggregate for destination analysis."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "PaymentMetric": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [],
+      "objectType": {
+        "apiName": "PaymentMetric",
+        "displayName": "Payment Metric",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Payment Metrics",
+        "primaryKey": "paymentMetricId",
+        "properties": {
+          "avgFareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.avgFareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Fare Amount sourced from nyc_taxi_final.mrt__payment_metrics.avg_fare_amount."
+            }
+          },
+          "avgTipRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.avgTipRatio",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Tip Ratio",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Tip Ratio sourced from nyc_taxi_final.mrt__payment_metrics.avg_tip_ratio."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__payment_metrics.avg_total_amount."
+            }
+          },
+          "paymentMetricId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.paymentMetricId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Metric ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Payment Metric ID sourced from nyc_taxi_final.mrt__payment_metrics.payment_metric_id."
+            }
+          },
+          "paymentType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.paymentType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Payment Type sourced from nyc_taxi_final.mrt__payment_metrics.payment_type."
+            }
+          },
+          "paymentTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.paymentTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the standardized payment type, produced by the final-layer semantic model."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__payment_metrics.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__payment_metrics.total_revenue."
+            }
+          },
+          "totalTipAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.totalTipAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Tip Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Tip Amount sourced from nyc_taxi_final.mrt__payment_metrics.total_tip_amount."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PaymentMetric.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__payment_metrics.trip_count."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.PaymentMetric",
+        "status": "ACTIVE",
+        "titleProperty": "paymentTypeLabel",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer payment behavior aggregate for yellow and green trips."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "PickupZoneMetric": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "pickupZoneMetricTaxiZone",
+          "cardinality": "ONE",
+          "displayName": "pickupZoneMetricTaxiZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.PickupZoneMetric.pickupZoneMetricTaxiZone",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "PickupZoneMetric"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Pickup Metrics links TaxiZone to PickupZoneMetric through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "PickupZoneMetric",
+        "displayName": "Pickup Zone Metric",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Pickup Zone Metrics",
+        "primaryKey": "pickupZoneMetricId",
+        "properties": {
+          "avgAmountPerMile": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.avgAmountPerMile",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Amount Per Mile",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Amount Per Mile sourced from nyc_taxi_final.mrt__pickup_zone_metrics.avg_amount_per_mile."
+            }
+          },
+          "avgFareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.avgFareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Fare Amount sourced from nyc_taxi_final.mrt__pickup_zone_metrics.avg_fare_amount."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__pickup_zone_metrics.avg_total_amount."
+            }
+          },
+          "avgTripDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.avgTripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Trip Duration Seconds sourced from nyc_taxi_final.mrt__pickup_zone_metrics.avg_trip_duration_seconds."
+            }
+          },
+          "demandTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.demandTier",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Demand Tier",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Rule-derived pickup demand tier produced by the final-layer semantic model."
+            }
+          },
+          "pickupBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.pickupBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Borough",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Borough sourced from nyc_taxi_final.mrt__pickup_zone_metrics.pickup_borough."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.mrt__pickup_zone_metrics.pickup_location_id."
+            }
+          },
+          "pickupServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.pickupServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Service Zone",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Service Zone sourced from nyc_taxi_final.mrt__pickup_zone_metrics.pickup_service_zone."
+            }
+          },
+          "pickupZoneMetricId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.pickupZoneMetricId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Metric ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Metric ID sourced from nyc_taxi_final.mrt__pickup_zone_metrics.pickup_zone_metric_id."
+            }
+          },
+          "pickupZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.pickupZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Name",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Name sourced from nyc_taxi_final.mrt__pickup_zone_metrics.pickup_zone_name."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__pickup_zone_metrics.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__pickup_zone_metrics.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.PickupZoneMetric.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "valueFormatting": {
+              "maximumFractionDigits": 0,
+              "type": "numeric",
+              "useGrouping": true
+            },
+            "conditionalFormatting": {
+              "rules": [
+                {
+                  "condition": {
+                    "operator": "greaterThanOrEqual",
+                    "property": "tripCount",
+                    "value": 1000000
+                  },
+                  "label": "High",
+                  "style": {
+                    "backgroundColor": "#8a2f2b",
+                    "icon": "warning-sign",
+                    "textColor": "#ffffff"
+                  },
+                  "type": "standard"
+                },
+                {
+                  "condition": {
+                    "operator": "between",
+                    "property": "tripCount",
+                    "value": [
+                      250000,
+                      999999
+                    ]
+                  },
+                  "label": "Medium",
+                  "style": {
+                    "backgroundColor": "#7c5f15",
+                    "icon": "time",
+                    "textColor": "#ffffff"
+                  },
+                  "type": "standard"
+                },
+                {
+                  "label": "Low",
+                  "style": {
+                    "backgroundColor": "#2d6a45",
+                    "icon": "tick-circle",
+                    "textColor": "#ffffff"
+                  },
+                  "type": "alwaysTrue"
+                }
+              ]
+            },
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__pickup_zone_metrics.trip_count."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.PickupZoneMetric",
+        "status": "ACTIVE",
+        "titleProperty": "pickupZoneName",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer pickup-zone performance aggregate used by the map, filters, and table."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "TaxiTrip": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [],
+      "objectType": {
+        "apiName": "TaxiTrip",
+        "displayName": "Taxi Trip",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Taxi Trips",
+        "primaryKey": "tripId",
+        "properties": {
+          "dropoffAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.dropoffAt",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff At",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff At sourced from nyc_taxi_final.fct__trip.dropoff_at."
+            }
+          },
+          "dropoffLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.dropoffLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Location ID",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Location ID sourced from nyc_taxi_final.fct__trip.dropoff_location_id."
+            }
+          },
+          "eventTime": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.eventTime",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              }
+            ],
+            "displayName": "Event Time",
+            "_spg": {
+              "modifiers": []
+            }
+          },
+          "fareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.fareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Fare Amount sourced from nyc_taxi_final.fct__trip.fare_amount."
+            }
+          },
+          "paymentType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.paymentType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Payment Type sourced from nyc_taxi_final.fct__trip.payment_type."
+            }
+          },
+          "paymentTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.paymentTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type Label",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the standardized payment type, produced by the final-layer semantic model."
+            }
+          },
+          "pickupAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.pickupAt",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup At",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup At sourced from nyc_taxi_final.fct__trip.pickup_at."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.fct__trip.pickup_location_id."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.fct__trip.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "sourceMonth": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.sourceMonth",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Source Month",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Source Month sourced from nyc_taxi_final.fct__trip.source_month."
+            }
+          },
+          "tipAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.tipAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Tip Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Tip Amount sourced from nyc_taxi_final.fct__trip.tip_amount."
+            }
+          },
+          "totalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.totalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Amount sourced from nyc_taxi_final.fct__trip.total_amount."
+            }
+          },
+          "tripDistanceMiles": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.tripDistanceMiles",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Distance Miles",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Distance Miles sourced from nyc_taxi_final.fct__trip.trip_distance_miles."
+            }
+          },
+          "tripDurationSeconds": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.tripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Duration Seconds sourced from nyc_taxi_final.fct__trip.trip_duration_seconds."
+            }
+          },
+          "tripId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiTrip.tripId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip ID sourced from nyc_taxi_final.fct__trip.trip_id."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.TaxiTrip",
+        "status": "ACTIVE",
+        "titleProperty": "tripId",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "EVENT",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Atomic NYC TLC trip event from the final fact layer."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "TaxiZone": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "taxiZoneDropoffFlows",
+          "cardinality": "ONE",
+          "displayName": "taxiZoneDropoffFlows",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZoneDropoffFlows",
+          "objectTypeApiName": "ZonePairFlow",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "ZonePairFlow"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Dropoff Flows links TaxiZone to ZonePairFlow through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "taxiZoneDropoffMetrics",
+          "cardinality": "MANY",
+          "displayName": "taxiZoneDropoffMetrics",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.DropoffZoneMetric.dropoffZoneMetricTaxiZone",
+          "objectTypeApiName": "DropoffZoneMetric",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "DropoffZoneMetric"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Dropoff Metrics links TaxiZone to DropoffZoneMetric through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "taxiZoneHourStates",
+          "cardinality": "ONE",
+          "displayName": "taxiZoneHourStates",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZoneHourStates",
+          "objectTypeApiName": "ZoneHourState",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "ZoneHourState"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Zone Hour States links TaxiZone to ZoneHourState through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "taxiZonePaymentStates",
+          "cardinality": "ONE",
+          "displayName": "taxiZonePaymentStates",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZonePaymentStates",
+          "objectTypeApiName": "ZonePaymentState",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "ZonePaymentState"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Zone Payment States links TaxiZone to ZonePaymentState through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "taxiZonePickupFlows",
+          "cardinality": "ONE",
+          "displayName": "taxiZonePickupFlows",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZonePickupFlows",
+          "objectTypeApiName": "ZonePairFlow",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "ZonePairFlow"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Pickup Flows links TaxiZone to ZonePairFlow through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "taxiZonePickupMetrics",
+          "cardinality": "MANY",
+          "displayName": "taxiZonePickupMetrics",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.PickupZoneMetric.pickupZoneMetricTaxiZone",
+          "objectTypeApiName": "PickupZoneMetric",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "TaxiZone"
+            ],
+            "range": [
+              "PickupZoneMetric"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": false,
+            "inverseFunctional": true,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Pickup Metrics links TaxiZone to PickupZoneMetric through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "TaxiZone",
+        "displayName": "Taxi Zone",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Taxi Zones",
+        "primaryKey": "locationId",
+        "properties": {
+          "borough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.borough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Borough",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Borough sourced from nyc_taxi_final.dim__taxi_zone.borough."
+            }
+          },
+          "centroidLatitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.centroidLatitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Latitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Latitude sourced from nyc_taxi_final.dim__taxi_zone.centroid_latitude."
+            }
+          },
+          "centroidLongitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.centroidLongitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Longitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Longitude sourced from nyc_taxi_final.dim__taxi_zone.centroid_longitude."
+            }
+          },
+          "geometryGeojson": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.geometryGeojson",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Geometry GeoJSON",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Geometry GeoJSON sourced from nyc_taxi_final.dim__taxi_zone.geometry_geojson."
+            }
+          },
+          "locationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.locationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Location ID sourced from nyc_taxi_final.dim__taxi_zone.location_id."
+            }
+          },
+          "serviceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.serviceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Zone",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Zone sourced from nyc_taxi_final.dim__taxi_zone.service_zone."
+            }
+          },
+          "totalRevenueSeries": {
+            "dataType": {
+              "itemType": {
+                "type": "double"
+              },
+              "type": "timeseries"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.totalRevenueSeries",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue Series",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue Series associates each Taxi Zone with ZoneHourState.totalRevenue values over ZoneHourState.bucketStart."
+            }
+          },
+          "tripCountSeries": {
+            "dataType": {
+              "itemType": {
+                "type": "double"
+              },
+              "type": "timeseries"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.tripCountSeries",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count Series",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count Series associates each Taxi Zone with ZoneHourState.tripCount values over ZoneHourState.bucketStart."
+            }
+          },
+          "zoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TaxiZone.zoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Zone Name",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Zone Name sourced from nyc_taxi_final.dim__taxi_zone.zone_name."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.TaxiZone",
+        "status": "ACTIVE",
+        "titleProperty": "zoneName",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Reference NYC TLC taxi zone lookup with ontology-backed GeoJSON geometry for map object layers."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "TripVolumeBucket": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [],
+      "objectType": {
+        "apiName": "TripVolumeBucket",
+        "displayName": "Trip Volume Bucket",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Trip Volume Buckets",
+        "primaryKey": "bucketId",
+        "properties": {
+          "avgFareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.avgFareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Fare Amount sourced from nyc_taxi_final.mrt__trip_volume_timegrain.avg_fare_amount."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__trip_volume_timegrain.avg_total_amount."
+            }
+          },
+          "avgTripDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.avgTripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Trip Duration Seconds sourced from nyc_taxi_final.mrt__trip_volume_timegrain.avg_trip_duration_seconds."
+            }
+          },
+          "bucketId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.bucketId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Bucket ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Bucket ID sourced from nyc_taxi_final.mrt__trip_volume_timegrain.bucket_id."
+            }
+          },
+          "bucketStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.bucketStart",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Bucket Start",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Bucket Start sourced from nyc_taxi_final.mrt__trip_volume_timegrain.bucket_start."
+            }
+          },
+          "grain": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.grain",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Aggregation Grain",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Aggregation Grain sourced from nyc_taxi_final.mrt__trip_volume_timegrain.grain."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__trip_volume_timegrain.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__trip_volume_timegrain.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.TripVolumeBucket.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__trip_volume_timegrain.trip_count."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.TripVolumeBucket",
+        "status": "ACTIVE",
+        "titleProperty": "bucketId",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer time-grain demand aggregate for trend and time-filter widgets."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ZoneHourState": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "zoneHourStateTaxiZone",
+          "cardinality": "MANY",
+          "displayName": "zoneHourStateTaxiZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZoneHourStates",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "ZoneHourState"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Zone Hour States links TaxiZone to ZoneHourState through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "ZoneHourState",
+        "displayName": "Zone Hour State",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Zone Hour States",
+        "primaryKey": "zoneHourStateId",
+        "properties": {
+          "avgAmountPerMile": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.avgAmountPerMile",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Amount Per Mile",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Amount Per Mile sourced from nyc_taxi_final.mrt__zone_hour_state.avg_amount_per_mile."
+            }
+          },
+          "avgFareAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.avgFareAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Fare Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Fare Amount sourced from nyc_taxi_final.mrt__zone_hour_state.avg_fare_amount."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__zone_hour_state.avg_total_amount."
+            }
+          },
+          "avgTripDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.avgTripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Trip Duration Seconds sourced from nyc_taxi_final.mrt__zone_hour_state.avg_trip_duration_seconds."
+            }
+          },
+          "bucketStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.bucketStart",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Bucket Start",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Bucket Start sourced from nyc_taxi_final.mrt__zone_hour_state.bucket_start."
+            }
+          },
+          "centroidLatitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.centroidLatitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Latitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Latitude sourced from nyc_taxi_final.mrt__zone_hour_state.centroid_latitude."
+            }
+          },
+          "centroidLongitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.centroidLongitude",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Centroid Longitude",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Centroid Longitude sourced from nyc_taxi_final.mrt__zone_hour_state.centroid_longitude."
+            }
+          },
+          "demandTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.demandTier",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Demand Tier",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Demand Tier sourced from nyc_taxi_final.mrt__zone_hour_state.demand_tier."
+            }
+          },
+          "geometryGeojson": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.geometryGeojson",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Geometry GeoJSON",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Geometry GeoJSON sourced from nyc_taxi_final.mrt__zone_hour_state.geometry_geojson."
+            }
+          },
+          "operatingState": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.operatingState",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Operating State",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Operating State sourced from nyc_taxi_final.mrt__zone_hour_state.operating_state."
+            }
+          },
+          "pickupBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.pickupBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Borough",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Borough sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_borough."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_location_id."
+            }
+          },
+          "pickupServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.pickupServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Service Zone",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Service Zone sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_service_zone."
+            }
+          },
+          "pickupZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.pickupZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Name",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Name sourced from nyc_taxi_final.mrt__zone_hour_state.pickup_zone_name."
+            }
+          },
+          "recommendedAction": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.recommendedAction",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Recommended Action",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Recommended Action sourced from nyc_taxi_final.mrt__zone_hour_state.recommended_action."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__zone_hour_state.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__zone_hour_state.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__zone_hour_state.trip_count."
+            }
+          },
+          "zoneHourStateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZoneHourState.zoneHourStateId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Zone Hour State ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Zone Hour State ID sourced from nyc_taxi_final.mrt__zone_hour_state.zone_hour_state_id."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.ZoneHourState",
+        "status": "ACTIVE",
+        "titleProperty": "pickupZoneName",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer hourly operating state for map-driven taxi supply decisions."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ZonePairFlow": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "zonePairFlowDropoffZone",
+          "cardinality": "MANY",
+          "displayName": "zonePairFlowDropoffZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZoneDropoffFlows",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "ZonePairFlow"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Dropoff Flows links TaxiZone to ZonePairFlow through final-layer foreign keys."
+          }
+        },
+        {
+          "apiName": "zonePairFlowPickupZone",
+          "cardinality": "MANY",
+          "displayName": "zonePairFlowPickupZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZonePickupFlows",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "ZonePairFlow"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Pickup Flows links TaxiZone to ZonePairFlow through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "ZonePairFlow",
+        "displayName": "Zone Pair Flow",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Zone Pair Flows",
+        "primaryKey": "zonePairFlowId",
+        "properties": {
+          "avgAmountPerMile": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.avgAmountPerMile",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Amount Per Mile",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Amount Per Mile sourced from nyc_taxi_final.mrt__zone_pair_flow.avg_amount_per_mile."
+            }
+          },
+          "avgTotalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.avgTotalAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Total Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Total Amount sourced from nyc_taxi_final.mrt__zone_pair_flow.avg_total_amount."
+            }
+          },
+          "avgTripDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.avgTripDurationSeconds",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Trip Duration Seconds",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Trip Duration Seconds sourced from nyc_taxi_final.mrt__zone_pair_flow.avg_trip_duration_seconds."
+            }
+          },
+          "dropoffBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.dropoffBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Borough",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Borough sourced from nyc_taxi_final.mrt__zone_pair_flow.dropoff_borough."
+            }
+          },
+          "dropoffLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.dropoffLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Location ID sourced from nyc_taxi_final.mrt__zone_pair_flow.dropoff_location_id."
+            }
+          },
+          "dropoffServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.dropoffServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Service Zone",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Service Zone sourced from nyc_taxi_final.mrt__zone_pair_flow.dropoff_service_zone."
+            }
+          },
+          "dropoffZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.dropoffZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Dropoff Zone Name",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Dropoff Zone Name sourced from nyc_taxi_final.mrt__zone_pair_flow.dropoff_zone_name."
+            }
+          },
+          "pickupBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.pickupBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Borough",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Borough sourced from nyc_taxi_final.mrt__zone_pair_flow.pickup_borough."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.mrt__zone_pair_flow.pickup_location_id."
+            }
+          },
+          "pickupServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.pickupServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Service Zone",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Service Zone sourced from nyc_taxi_final.mrt__zone_pair_flow.pickup_service_zone."
+            }
+          },
+          "pickupZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.pickupZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Name",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Name sourced from nyc_taxi_final.mrt__zone_pair_flow.pickup_zone_name."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__zone_pair_flow.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalDistanceMiles": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.totalDistanceMiles",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Distance Miles",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Distance Miles sourced from nyc_taxi_final.mrt__zone_pair_flow.total_distance_miles."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__zone_pair_flow.total_revenue."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__zone_pair_flow.trip_count."
+            }
+          },
+          "zonePairFlowId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePairFlow.zonePairFlowId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Zone Pair Flow ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Zone Pair Flow ID sourced from nyc_taxi_final.mrt__zone_pair_flow.zone_pair_flow_id."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.ZonePairFlow",
+        "status": "ACTIVE",
+        "titleProperty": "zonePairFlowId",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer origin-destination flow surface for pickup and dropoff decision analysis."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ZonePaymentState": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "zonePaymentStateTaxiZone",
+          "cardinality": "MANY",
+          "displayName": "zonePaymentStateTaxiZone",
+          "linkTypeRid": "ri.gs.linkType.workspace.1055.TaxiZone.taxiZonePaymentStates",
+          "objectTypeApiName": "TaxiZone",
+          "status": "ACTIVE",
+          "_spg": {
+            "domain": [
+              "ZonePaymentState"
+            ],
+            "range": [
+              "TaxiZone"
+            ],
+            "reflexive": false,
+            "symmetric": false,
+            "transitive": false,
+            "functional": true,
+            "inverseFunctional": false,
+            "exclusiveSource": false,
+            "exclusiveTarget": false,
+            "abstract": false,
+            "naturalLanguageAnnotation": "Zone Payment States links TaxiZone to ZonePaymentState through final-layer foreign keys."
+          }
+        }
+      ],
+      "objectType": {
+        "apiName": "ZonePaymentState",
+        "displayName": "Zone Payment State",
+        "icon": {
+          "color": "#000000",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "Zone Payment States",
+        "primaryKey": "zonePaymentStateId",
+        "properties": {
+          "avgTipRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.avgTipRatio",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Average Tip Ratio",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Average Tip Ratio sourced from nyc_taxi_final.mrt__zone_payment_state.avg_tip_ratio."
+            }
+          },
+          "paymentState": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.paymentState",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment State",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Payment State sourced from nyc_taxi_final.mrt__zone_payment_state.payment_state."
+            }
+          },
+          "paymentType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.paymentType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Payment Type sourced from nyc_taxi_final.mrt__zone_payment_state.payment_type."
+            }
+          },
+          "paymentTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.paymentTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Payment Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the standardized payment type, produced by the final-layer semantic model."
+            }
+          },
+          "pickupBorough": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.pickupBorough",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Borough",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Borough sourced from nyc_taxi_final.mrt__zone_payment_state.pickup_borough."
+            }
+          },
+          "pickupLocationId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.pickupLocationId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Location ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Location ID sourced from nyc_taxi_final.mrt__zone_payment_state.pickup_location_id."
+            }
+          },
+          "pickupServiceZone": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.pickupServiceZone",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Service Zone",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Service Zone sourced from nyc_taxi_final.mrt__zone_payment_state.pickup_service_zone."
+            }
+          },
+          "pickupZoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.pickupZoneName",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Pickup Zone Name",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Pickup Zone Name sourced from nyc_taxi_final.mrt__zone_payment_state.pickup_zone_name."
+            }
+          },
+          "serviceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.serviceType",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Service Type sourced from nyc_taxi_final.mrt__zone_payment_state.service_type."
+            }
+          },
+          "serviceTypeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.serviceTypeLabel",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Service Type Label",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Business display label for the TLC service type, produced by the final-layer semantic model."
+            }
+          },
+          "totalRevenue": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.totalRevenue",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Revenue",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Revenue sourced from nyc_taxi_final.mrt__zone_payment_state.total_revenue."
+            }
+          },
+          "totalTipAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "nullable": true,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.totalTipAmount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Total Tip Amount",
+            "_spg": {
+              "modifiers": [
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Total Tip Amount sourced from nyc_taxi_final.mrt__zone_payment_state.total_tip_amount."
+            }
+          },
+          "tripCount": {
+            "dataType": {
+              "type": "long"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.tripCount",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Trip Count",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Trip Count sourced from nyc_taxi_final.mrt__zone_payment_state.trip_count."
+            }
+          },
+          "zonePaymentStateId": {
+            "dataType": {
+              "type": "string"
+            },
+            "nullable": false,
+            "rid": "ri.gs.property.workspace.1055.ZonePaymentState.zonePaymentStateId",
+            "typeClasses": [
+              {
+                "kind": "gs.propertyModifier",
+                "name": "MANDATORY"
+              },
+              {
+                "kind": "gs.propertyModifier",
+                "name": "SINGLETON"
+              }
+            ],
+            "displayName": "Zone Payment State ID",
+            "_spg": {
+              "modifiers": [
+                "MANDATORY",
+                "SINGLETON"
+              ],
+              "naturalLanguageAnnotation": "Zone Payment State ID sourced from nyc_taxi_final.mrt__zone_payment_state.zone_payment_state_id."
+            }
+          }
+        },
+        "rid": "ri.gs.objectType.workspace.1055.ZonePaymentState",
+        "status": "ACTIVE",
+        "titleProperty": "pickupZoneName",
+        "visibility": "NORMAL",
+        "_spg": {
+          "typeKind": "ENTITY",
+          "abstract": false,
+          "open": false,
+          "naturalLanguageAnnotation": "Final-layer pickup-zone payment behavior state for payment anomaly decisions."
+        }
+      },
+      "sharedPropertyTypeMapping": {}
+    }
+  },
+  "ontology": {
+    "apiName": "workspace-1055",
+    "description": "ontology hash: sha256:8ec07ae1d4839c91993cb1589880cccd6f65ccb360dfafd8ce3e414e32ef57eb",
+    "displayName": "workspace-1055",
+    "rid": "ri.gs.ontology.workspace.1055"
+  },
+  "queryTypes": {},
+  "sharedPropertyTypes": {},
+  "valueTypes": {},
+  "branch": {
+    "rid": "ri.gs.branch.workspace.1055.Main"
+  },
+  "_spg": {
+    "version": "1.0",
+    "valueTypes": [
+      {
+        "apiName": "TaxiServiceType",
+        "displayName": "Taxi Service Type",
+        "baseDataType": "STRING",
+        "version": 1,
+        "normalizer": "LOWERCASE",
+        "spreadable": true,
+        "constraints": [
+          {
+            "kind": "ENUM",
+            "configJson": "{values=[yellow, green, fhv, fhvhv]}"
+          }
+        ]
+      },
+      {
+        "apiName": "TaxiPaymentType",
+        "displayName": "Taxi Payment Type",
+        "baseDataType": "STRING",
+        "version": 1,
+        "normalizer": "LOWERCASE",
+        "spreadable": true,
+        "constraints": [
+          {
+            "kind": "ENUM",
+            "configJson": "{values=[cash, credit_card, dispute, no_charge, unknown, voided_trip]}"
+          }
+        ]
+      }
+    ],
+    "functions": [],
+    "relationPredicates": [
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "belongToHighDemandZone",
+        "objectRelation": "classifiesTaxiZoneAsHighDemandZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "belongToCongestedZone",
+        "objectRelation": "classifiesTaxiZoneAsCongestedZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "belongToAirportPeakZone",
+        "objectRelation": "classifiesTaxiZoneAsAirportPeakZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "belongToCashTipAnomalyZone",
+        "objectRelation": "classifiesTaxiZoneAsCashTipAnomalyZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZonePickupMetrics",
+        "objectRelation": "pickupZoneMetricTaxiZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZoneDropoffMetrics",
+        "objectRelation": "dropoffZoneMetricTaxiZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZoneHourStates",
+        "objectRelation": "zoneHourStateTaxiZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZonePaymentStates",
+        "objectRelation": "zonePaymentStateTaxiZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZonePickupFlows",
+        "objectRelation": "zonePairFlowPickupZone"
+      },
+      {
+        "kind": "INVERSE_OF",
+        "subjectRelation": "taxiZoneDropoffFlows",
+        "objectRelation": "zonePairFlowDropoffZone"
+      }
+    ],
+    "leadToEdges": [],
+    "belongToEdges": [],
+    "ruleBundles": []
+  }
+}

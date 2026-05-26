@@ -28,3 +28,18 @@ soda_samples/
 .env
 .env.*
 !.env.example
+!.env.local.sample
+
+# Raw data / lakehouse inputs (multi-GB)
+raw_parquet/
+
+# Editor + local agent state
+.idea/
+.claude/
+.hitl/
+
+# Vercel app — only ship the static SPA + serverless function; monorepo
+# transpile output (app/build/esm) is not used at runtime
+app/build/esm/
+app/node_modules/
+app/.vercel/

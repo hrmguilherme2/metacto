@@ -1,0 +1,1 @@
+import{p as r,I as s,_ as a}from"./index-Dki4G9cf.js";const n=async(o,_)=>{const i=r(o);let t;return _===s.STANDARD?t=await a(()=>import("./index-D1FAID-A.js").then(e=>e.I),[]):t=await a(()=>import("./index-DNbDObF0.js").then(e=>e.I),[]),t[i]};export{n as splitPathsBySizeLoader};

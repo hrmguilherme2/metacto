@@ -21,6 +21,31 @@ vars:
   raw_green_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/green/*.parquet"
   raw_fhv_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/fhv/*.parquet"
   raw_fhvhv_path: "s3a://{{ env_var('NYC_TAXI_BUCKET', 'nyc-taxi-lakehouse') }}/raw/fhvhv/*.parquet"
+  postgres_publish_enabled: "{{ env_var('NYC_TAXI_POSTGRES_PUBLISH_ENABLED', 'true') | as_bool }}"
+  postgres_host: "{{ env_var('NYC_TAXI_POSTGRES_HOST', 'localhost') }}"
+  postgres_port: "{{ env_var('NYC_TAXI_POSTGRES_PORT', '5432') }}"
+  postgres_database: "{{ env_var('NYC_TAXI_POSTGRES_DATABASE', 'gsoftware') }}"
+  postgres_schema: "{{ env_var('NYC_TAXI_POSTGRES_SCHEMA', 'nyc_taxi_final') }}"
+  postgres_user: "{{ env_var('NYC_TAXI_POSTGRES_USER', 'postgres') }}"
+  postgres_password: "{{ env_var('NYC_TAXI_POSTGRES_PASSWORD', 'postgres') }}"
+  postgres_driver: "{{ env_var('NYC_TAXI_POSTGRES_DRIVER', 'org.postgresql.Driver') }}"
+  postgres_jdbc_url: "jdbc:postgresql://{{ env_var('NYC_TAXI_POSTGRES_HOST', 'localhost') }}:{{ env_var('NYC_TAXI_POSTGRES_PORT', '5432') }}/{{ env_var('NYC_TAXI_POSTGRES_DATABASE', 'gsoftware') }}"
+  postgres_batch_size: "{{ env_var('NYC_TAXI_POSTGRES_BATCH_SIZE', '10000') | as_number }}"
+  postgres_num_partitions: "{{ env_var('NYC_TAXI_POSTGRES_NUM_PARTITIONS', '4') | as_number }}"
+  postgres_write_partitions: "{{ env_var('NYC_TAXI_POSTGRES_WRITE_PARTITIONS', '1') | as_number }}"
+  postgres_publish_models:
+    - fct__trip
+    - dim__taxi_zone
+    - mrt__daily_service_metrics
+    - mrt__dropoff_zone_metrics
+    - mrt__location_pair_metrics
+    - mrt__payment_metrics
+    - mrt__pickup_zone_metrics
+    - mrt__trip_volume_timegrain
+    - mrt__zone_hour_state
+    - mrt__zone_pair_flow
+    - mrt__zone_payment_state
+  postgres_compatibility_models: []
 
 models:
   nyc_taxi_analytics:
@@ -40,3 +65,8 @@ models:
       +file_format: parquet
       fct__trip:
         +materialized: view
+
+seeds:
+  nyc_taxi_analytics:
+    +schema: final
+    +quote_columns: false

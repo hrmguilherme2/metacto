@@ -1,5 +1,6 @@
 select
   service_type,
+  {{ taxi_service_type_label('service_type') }} as service_type_label,
   pickup_location_id,
   dropoff_location_id,
   count(*) as trip_count,

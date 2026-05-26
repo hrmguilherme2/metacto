@@ -19,6 +19,16 @@ def test_plan_uploads_covers_assigned_files_without_mutating_source():
     assert all(item["source"].exists() for item in uploads)
 
 
+def test_plan_uploads_recurses_into_month_folders_for_supported_services():
+    uploads = plan_uploads(Path("raw_parquet"))
+    keys = {item["key"] for item in uploads}
+
+    assert "raw/yellow/yellow_tripdata_2025-01.parquet" in keys
+    assert "raw/green/green_tripdata_2025-02.parquet" in keys
+    assert "raw/fhv/fhv_tripdata_2025-03.parquet" in keys
+    assert "raw/fhvhv/fhvhv_tripdata_2025-03.parquet" in keys
+
+
 def test_build_file_profile_reads_schema_without_full_scan():
     profile = build_file_profile(Path("raw_parquet/green_tripdata_2026-01.parquet"))
     assert profile["service"] == "green"

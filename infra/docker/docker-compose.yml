@@ -42,11 +42,20 @@ services:
       MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      SPARK_MASTER: ${SPARK_MASTER:-local[4]}
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-6g}
+      SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-6g}
+      SPARK_SQL_SHUFFLE_PARTITIONS: ${SPARK_SQL_SHUFFLE_PARTITIONS:-64}
+      SPARK_LOCAL_DIRS: ${SPARK_LOCAL_DIRS:-/tmp/spark-local}
       SPARK_THRIFT_PORT: ${SPARK_THRIFT_PORT:-10000}
       SPARK_WAREHOUSE_DIR: ${SPARK_WAREHOUSE_DIR:-s3a://nyc-taxi-lakehouse/warehouse}
     ports:
       - "${SPARK_THRIFT_HOST_PORT:-11000}:10000"
       - "${SPARK_UI_HOST_PORT:-14040}:4040"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - spark-work-dir:/opt/spark/work-dir
     depends_on:
       minio:
         condition: service_started
@@ -64,8 +73,16 @@ services:
       SPARK_THRIFT_PORT: ${SPARK_THRIFT_PORT:-10000}
       DBT_TARGET: ${DBT_TARGET:-local}
       DBT_SCHEMA: ${DBT_SCHEMA:-nyc_taxi}
-      DBT_THREADS: ${DBT_THREADS:-4}
+      DBT_THREADS: ${DBT_THREADS:-1}
       DBT_PROFILES_DIR: /app/nyc_taxi_analytics
+      NYC_TAXI_POSTGRES_HOST: ${NYC_TAXI_POSTGRES_HOST:-host.docker.internal}
+      NYC_TAXI_POSTGRES_PORT: ${NYC_TAXI_POSTGRES_PORT:-5432}
+      NYC_TAXI_POSTGRES_DATABASE: ${NYC_TAXI_POSTGRES_DATABASE:-gsoftware}
+      NYC_TAXI_POSTGRES_SCHEMA: ${NYC_TAXI_POSTGRES_SCHEMA:-nyc_taxi_final}
+      NYC_TAXI_POSTGRES_USER: ${NYC_TAXI_POSTGRES_USER:-postgres}
+      NYC_TAXI_POSTGRES_PASSWORD: ${NYC_TAXI_POSTGRES_PASSWORD:-postgres}
+      NYC_TAXI_POSTGRES_DRIVER: ${NYC_TAXI_POSTGRES_DRIVER:-org.postgresql.Driver}
+      NYC_TAXI_POSTGRES_WRITE_PARTITIONS: ${NYC_TAXI_POSTGRES_WRITE_PARTITIONS:-1}
     depends_on:
       spark-thrift:
         condition: service_started
@@ -136,6 +153,7 @@ volumes:
   minio-data:
   dbt-artifacts:
   soda-artifacts:
+  spark-work-dir:
 
 networks:
   default:

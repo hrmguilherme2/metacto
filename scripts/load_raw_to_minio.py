@@ -8,7 +8,7 @@ from typing import Any
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.nyc_taxi_contracts import SERVICE_SPECS, infer_service
+from scripts.nyc_taxi_contracts import infer_service
 
 
 def object_key_for_raw_file(path: Path) -> str:
@@ -18,9 +18,13 @@ def object_key_for_raw_file(path: Path) -> str:
 
 def plan_uploads(raw_dir: Path) -> list[dict[str, Any]]:
     uploads: list[dict[str, Any]] = []
-    for spec in SERVICE_SPECS.values():
-        for path in sorted(raw_dir.glob(spec.raw_glob)):
-            uploads.append({"source": path, "key": object_key_for_raw_file(path)})
+    for path in sorted(raw_dir.rglob("*.parquet")):
+        try:
+            key = object_key_for_raw_file(path)
+        except ValueError:
+            continue
+
+        uploads.append({"source": path, "key": key})
     return uploads
 
 

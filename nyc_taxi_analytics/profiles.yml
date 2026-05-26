@@ -1,12 +1,14 @@
 nyc_taxi_analytics:
   target: "{{ env_var('DBT_TARGET', 'local') }}"
   outputs:
+    # Final-layer PostgreSQL serving is controlled by dbt_project.yml vars
+    # prefixed with NYC_TAXI_POSTGRES_. The execution adapter remains Spark.
     local:
       type: spark
       method: thrift
       host: "{{ env_var('SPARK_THRIFT_HOST', 'localhost') }}"
       port: "{{ env_var('SPARK_THRIFT_PORT', '10000') | as_number }}"
       schema: "{{ env_var('DBT_SCHEMA', 'nyc_taxi') }}"
-      threads: "{{ env_var('DBT_THREADS', '4') | as_number }}"
+      threads: "{{ env_var('DBT_THREADS', '1') | as_number }}"
       connect_timeout: 60
       connect_retries: 5

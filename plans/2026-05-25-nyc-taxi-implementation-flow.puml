@@ -1,0 +1,44 @@
+@startuml NYC_Taxi_Implementation_Sequential_Flow
+title NYC Taxi Analytics — Sequential Implementation Flow\n(Dataset → Pipeline → Ontology → Function · Application)
+
+skinparam backgroundColor #F4F6F8
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam padding 6
+skinparam defaultFontName "Helvetica"
+skinparam ArrowColor #8C9196
+skinparam ArrowThickness 1
+skinparam rectangle {
+  BackgroundColor    #FFFFFF
+  BorderColor        #D5D8DC
+  BorderThickness    1
+  FontSize           11
+  FontColor          #2C3E50
+  FontStyle          plain
+  StereotypeFontSize 10
+  StereotypeFontColor #7F8C8D
+}
+
+' Leftward arrows below make the flow read right → left.
+
+rectangle "**▦  Dataset**      [ 2 ]\n--\nDatasets uploaded statically into the\nMinIO raw zone and sourced from the\nNYC TLC public archive.\n\n**TLC Trip Parquet — raw_parquet/**\n• yellow_tripdata_*.parquet\n• green_tripdata_*.parquet\n• fhv_tripdata_*.parquet\n• fhvhv_tripdata_*.parquet\n\n**Reference assets — seeds/**\n• taxi_zone_lookup (CSV)\n• taxi_zones (GeoJSON)\n\n**Storage** MinIO · s3://nyc-taxi-lakehouse/raw/" as Dataset
+
+rectangle "**⟜  Pipeline**     [ 3 ]\n--\nTransform raw data to produce high-quality\ncurated datasets that back the Ontology\nand downstream ML / analytical workflows.\n\n**Runtime** Spark Thrift + dbt-core (dbt-spark)\nProject: nyc_taxi_analytics\n\n**① Raw layer — nyc_taxi_raw (views)**\n**② Stage layer — nyc_taxi_stage (views)**\n**③ Final layer — nyc_taxi_final**\n  fct__trip · dim__taxi_zone\n  mrt__pickup_zone_metrics\n  mrt__dropoff_zone_metrics\n  mrt__payment_metrics\n  mrt__zone_hour_state\n  mrt__zone_pair_flow\n  mrt__zone_payment_state\n  mrt__trip_volume_timegrain\n  mrt__daily_service_metrics\n  mrt__location_pair_metrics\n\n**Quality gates** dbt tests + 51 SodaCL checks\n**Mirror** publish_final_to_postgres macro" as Pipeline
+
+rectangle "**◆  Ontology**     [ 10 ]\n--\nOperational layer for the NYC Taxi\norganization. Federates over nyc_taxi_final\nto power apps, AI agents, models, functions.\n\n**Entity types (9)**\nTaxiZone · PickupZoneMetric · DropoffZoneMetric\nPaymentMetric · TripVolumeBucket · ZoneHourState\nZonePairFlow · ZonePaymentState · TaxiTrip\n\n**Event types (1)**\nDemandShockEvent ← mrt__zone_hour_state\n\n**Value types**\nTaxiServiceType · TaxiPaymentType\n\n**Relations (FK-backed)**\nTaxiZone ⇄ zone metrics · ZoneHourState ·\nZonePaymentState · ZonePairFlow\n\n**Timeseries on TaxiZone**\ntripCountSeries · totalRevenueSeries" as Ontology
+
+rectangle "**⌗  Function**\n--\nRule- and model-derived computations landed\nas final-layer properties.\n\n**Semantic labels**\n• service_type_label · payment_type_label\n\n**Demand & operating state**\n• demand_tier · operating_state\n• recommended_action\n\n**Trip economics rollups**\n• avg_tip_ratio · avg_amount_per_mile\n• total_revenue / total_tip_amount\n• trip_count by zone · time · pair · payment" as Function
+
+rectangle "**▣  Application**  [ 2 ]\n--\nInteractive applications for operational\nusers of the ontology.\n\n**① NYC Taxi Operations Workspace**\n• Pickup/Dropoff zone choropleth\n• Demand time series\n• Top OD pairs\n• Payment-behavior analytics\n\n**② Zone Investigation Workflow**\n• Action: **createZoneInvestigation**\n• Action: **setZonePriority**\n\n**Consumers**\n• SQL clients via Spark Thrift :11000\n• Postgres mirror for app reads\n• dbt docs (lineage & catalog)" as Application
+
+' Sequential flow — visually right → left. The upstream card sits on
+' the right and the downstream card on the left, with the arrow head
+' pointing left toward the downstream stage.
+Dataset    -left->  Pipeline    : load
+Pipeline   -left->  Ontology    : federate
+Ontology   -left->  Function    : compute
+Ontology   -left->  Application : power
+
+Function -[hidden]down- Application
+
+@enduml

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "build/site",
+  "rewrites": [
+    {
+      "source": "/multipass/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/multipass/:path*"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/api/v1/:path*"
+    },
+    {
+      "source": "/api/v2/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/api/v2/:path*"
+    },
+    {
+      "source": "/api/automation/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/api/automation/:path*"
+    },
+    {
+      "source": "/api/embedded/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/api/embedded/:path*"
+    },
+    {
+      "source": "/api/platform/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/api/platform/:path*"
+    },
+    {
+      "source": "/graphql",
+      "destination": "https://gatewayapi.a.pinggy.link/graphql"
+    },
+    {
+      "source": "/ontology-metadata/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/ontology-metadata/:path*"
+    },
+    {
+      "source": "/object-set-service/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/object-set-service/:path*"
+    },
+    {
+      "source": "/object-set-watcher/:path*",
+      "destination": "https://gatewayapi.a.pinggy.link/object-set-watcher/:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|data/|favicon\\.svg).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

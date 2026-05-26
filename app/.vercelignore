@@ -1,0 +1,22 @@
+# Vercel deploys this directory. We deploy build/site (static) + api/
+# (serverless functions); everything below is unnecessary on the edge.
+
+src
+public
+scripts
+playwright
+postman
+test-results
+
+ontology.json
+tsconfig.json
+vitest.config.mts
+vite.config.mts
+index.html
+
+# Local-only artifacts
+node_modules
+.turbo
+.env
+.env.local
+.env.*.local

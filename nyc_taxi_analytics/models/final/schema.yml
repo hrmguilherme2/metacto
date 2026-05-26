@@ -21,6 +21,12 @@ models:
           - not_null
           - accepted_values:
               values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
       - name: pickup_at
         description: Trip pickup timestamp.
         tests:
@@ -41,6 +47,34 @@ models:
         description: Trip duration in seconds.
         tests:
           - non_negative
+      - name: payment_type_label
+        description: Ontology-facing business label for the standardized payment type when present.
+  - name: dim__taxi_zone
+    description: TLC taxi zone reference dimension for map and zone-level analysis.
+    columns:
+      - name: location_id
+        description: TLC taxi zone location identifier.
+        tests:
+          - not_null
+          - unique
+      - name: borough
+        description: Borough for the taxi zone.
+        tests:
+          - not_null
+      - name: zone_name
+        description: Taxi zone display name.
+        tests:
+          - not_null
+      - name: service_zone
+        description: TLC service zone category.
+        tests:
+          - not_null
+      - name: geometry_geojson
+        description: GeoJSON polygon or multipolygon for map rendering when the TLC zone has a published shape.
+      - name: centroid_longitude
+        description: Approximate geometry centroid longitude for viewport and popup placement.
+      - name: centroid_latitude
+        description: Approximate geometry centroid latitude for viewport and popup placement.
   - name: mrt__daily_service_metrics
     description: Daily trip, distance, fare, tip, duration, and speed metrics by service type.
     columns:
@@ -54,11 +88,21 @@ models:
           - not_null
           - accepted_values:
               values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
   - name: mrt__location_pair_metrics
     description: Demand and amount metrics by service type and pickup/dropoff location pair.
     columns:
       - name: service_type
         description: TLC service type.
+        tests:
+          - not_null
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
         tests:
           - not_null
       - name: pickup_location_id
@@ -69,16 +113,302 @@ models:
         description: TLC dropoff location identifier.
         tests:
           - not_null
+  - name: mrt__dropoff_zone_metrics
+    description: Revenue, fare, and demand metrics by service type and dropoff taxi zone.
+    columns:
+      - name: dropoff_zone_metric_id
+        description: Deterministic dropoff zone metric identifier by service type and dropoff zone.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
+      - name: dropoff_location_id
+        description: TLC dropoff location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: dropoff_borough
+        description: Dropoff taxi zone borough.
+        tests:
+          - not_null
+      - name: dropoff_zone_name
+        description: Dropoff taxi zone display name.
+        tests:
+          - not_null
+      - name: dropoff_service_zone
+        description: Dropoff TLC service zone category.
+        tests:
+          - not_null
+      - name: trip_count
+        description: Trips dropped off in the zone.
+        tests:
+          - non_negative
   - name: mrt__payment_metrics
     description: Payment behavior metrics for yellow and green taxi trips.
     columns:
+      - name: payment_metric_id
+        description: Deterministic payment metric identifier by service type and payment type.
+        tests:
+          - not_null
+          - unique
       - name: service_type
         description: TLC service type.
         tests:
           - not_null
           - accepted_values:
               values: ['yellow', 'green']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi']
       - name: payment_type
         description: Standardized payment type label.
         tests:
           - not_null
+      - name: payment_type_label
+        description: Ontology-facing business label for the standardized payment type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Credit Card', 'Cash', 'No Charge', 'Dispute', 'Unknown', 'Voided Trip']
+      - name: trip_count
+        description: Trip count for the service and payment type.
+        tests:
+          - non_negative
+  - name: mrt__pickup_zone_metrics
+    description: Revenue, fare, and demand metrics by service type and pickup taxi zone.
+    columns:
+      - name: pickup_zone_metric_id
+        description: Deterministic pickup zone metric identifier by service type and pickup zone.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: pickup_borough
+        description: Pickup taxi zone borough.
+        tests:
+          - not_null
+      - name: pickup_zone_name
+        description: Pickup taxi zone display name.
+        tests:
+          - not_null
+      - name: pickup_service_zone
+        description: Pickup TLC service zone category.
+        tests:
+          - not_null
+      - name: demand_tier
+        description: Rule-derived demand tier for the pickup zone metric, computed in the final semantic layer.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High', 'Medium', 'Low']
+      - name: trip_count
+        description: Trips picked up in the zone.
+        tests:
+          - non_negative
+  - name: mrt__zone_pair_flow
+    description: Origin-destination flow metrics by service type, pickup taxi zone, and dropoff taxi zone.
+    columns:
+      - name: zone_pair_flow_id
+        description: Deterministic flow identifier by service type and pickup/dropoff zone pair.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: dropoff_location_id
+        description: TLC dropoff location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: trip_count
+        description: Trips for the pickup/dropoff zone pair.
+        tests:
+          - non_negative
+  - name: mrt__zone_hour_state
+    description: Hourly pickup-zone operating state used by the ontology-backed decision map.
+    columns:
+      - name: zone_hour_state_id
+        description: Deterministic hourly state identifier by service type, hour, and pickup zone.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
+      - name: bucket_start
+        description: Pickup hour bucket start.
+        tests:
+          - not_null
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: pickup_zone_name
+        description: Pickup taxi zone display name.
+        tests:
+          - not_null
+      - name: geometry_geojson
+        description: Pickup zone GeoJSON polygon or multipolygon when available.
+      - name: demand_tier
+        description: Rule-derived demand tier for the hour.
+        tests:
+          - accepted_values:
+              values: ['High', 'Medium', 'Low']
+      - name: operating_state
+        description: Rule-derived operating state used for concept classification.
+        tests:
+          - accepted_values:
+              values: ['CongestedZone', 'HighDemandZone', 'AirportPeakZone', 'NormalZone']
+      - name: recommended_action
+        description: Decision recommendation generated from the operating state.
+        tests:
+          - not_null
+      - name: trip_count
+        description: Trips picked up in the zone-hour.
+        tests:
+          - non_negative
+  - name: mrt__zone_payment_state
+    description: Pickup-zone payment behavior by service type and payment method.
+    columns:
+      - name: zone_payment_state_id
+        description: Deterministic zone payment state identifier.
+        tests:
+          - not_null
+          - unique
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi']
+      - name: pickup_location_id
+        description: TLC pickup location identifier.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim__taxi_zone')
+              field: location_id
+      - name: payment_type
+        description: Standardized payment type label.
+        tests:
+          - not_null
+      - name: payment_type_label
+        description: Ontology-facing business label for the standardized payment type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Credit Card', 'Cash', 'No Charge', 'Dispute', 'Unknown', 'Voided Trip']
+      - name: payment_state
+        description: Rule-derived payment behavior state.
+        tests:
+          - accepted_values:
+              values: ['CashTipAnomaly', 'HighTipZone', 'NormalPaymentMix']
+      - name: trip_count
+        description: Trips in the zone payment group.
+        tests:
+          - non_negative
+  - name: mrt__trip_volume_timegrain
+    description: Trip volume and revenue metrics by hour, day, and week for time-series visualizations.
+    columns:
+      - name: bucket_id
+        description: Deterministic time bucket identifier by grain, bucket start, and service type.
+        tests:
+          - not_null
+          - unique
+      - name: grain
+        description: Time grain for the metric bucket.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['hour', 'day', 'week']
+      - name: bucket_start
+        description: Start timestamp for the metric bucket.
+        tests:
+          - not_null
+      - name: service_type
+        description: TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green', 'fhv', 'fhvhv']
+      - name: service_type_label
+        description: Ontology-facing business label for the TLC service type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Yellow Taxi', 'Green Taxi', 'For-Hire Vehicle', 'High-Volume For-Hire Vehicle']
+      - name: trip_count
+        description: Trips in the time bucket.
+        tests:
+          - non_negative

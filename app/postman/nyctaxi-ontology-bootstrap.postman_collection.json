@@ -1,0 +1,650 @@
+{
+  "info": {
+    "name": "NYC Taxi Ontology Bootstrap",
+    "description": "Local Gsoftware GraphQL collection for bootstrapping and verifying the NYC taxi ontology semantic layer used by the OSDK visualization app. The payloads target workspace 1055 and Spark connection 1058 created for the local NYC taxi run. The dashboard-safe ontology deliberately avoids direct TaxiZone-to-TaxiTrip fanout relations because those trigger unbounded 99M-row relation derivation in local Spark.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth",
+      "item": [
+        {
+          "name": "Authenticate test user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{gsoftware_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{gsoftware_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "remember-me",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "submit",
+                  "value": "Login",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{api_gateway_base_url}}/api/authentication",
+            "description": "Logs in to the local Gsoftware API gateway. Postman keeps the returned cookies for subsequent GraphQL requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"authenticated\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Core Entity Ontology",
+      "item": [
+        {
+          "name": "Deploy dashboard-safe core entity ontology draft - run once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation DeployOntologyDraft($workspaceId: Long!, $draft: OntologyDraftInput!) {\\n    deployOntologyDraft(workspaceId: $workspaceId, draft: $draft) {\\n      success\\n      typesCreated\\n      propertiesCreated\\n      relationsCreated\\n      interfacesCreated\\n      actionsCreated\\n      validationReport {\\n        isValid\\n        errors { level typeApiName message }\\n        warnings { level typeApiName message }\\n        info { level typeApiName message }\\n      }\\n    }\\n  }\",\n  \"variables\": {\n    \"workspaceId\": 1055,\n    \"draft\": {\n      \"connectionId\": 1058,\n      \"databaseType\": \"SPARK\",\n      \"types\": [\n        {\n          \"apiName\": \"TaxiZone\",\n          \"displayName\": \"Taxi Zone\",\n          \"pluralDisplayName\": \"Taxi Zones\",\n          \"primaryKeyProperty\": \"locationId\",\n          \"titleProperty\": \"zoneName\",\n          \"typeKind\": \"ENTITY\",\n          \"originalTableName\": \"dim__taxi_zone\",\n          \"supportsTimeSeries\": false,\n          \"supportsGeospatial\": false,\n          \"supportsDocuments\": false,\n          \"properties\": [\n            {\n              \"apiName\": \"locationId\",\n              \"displayName\": \"Location ID\",\n              \"dataType\": \"INTEGER\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"location_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"dim__taxi_zone\",\n                \"columnName\": \"location_id\",\n                \"idColumn\": \"location_id\"\n              }\n            },\n            {\n              \"apiName\": \"borough\",\n              \"displayName\": \"Borough\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"borough\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"dim__taxi_zone\",\n                \"columnName\": \"borough\",\n                \"idColumn\": \"location_id\"\n              }\n            },\n            {\n              \"apiName\": \"zoneName\",\n              \"displayName\": \"Zone Name\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"zone_name\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"dim__taxi_zone\",\n                \"columnName\": \"zone_name\",\n                \"idColumn\": \"location_id\"\n              }\n            },\n            {\n              \"apiName\": \"serviceZone\",\n              \"displayName\": \"Service Zone\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"service_zone\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"dim__taxi_zone\",\n                \"columnName\": \"service_zone\",\n                \"idColumn\": \"location_id\"\n              }\n            }\n          ]\n        },\n        {\n          \"apiName\": \"TaxiTrip\",\n          \"displayName\": \"Taxi Trip\",\n          \"pluralDisplayName\": \"Taxi Trips\",\n          \"primaryKeyProperty\": \"tripId\",\n          \"titleProperty\": \"tripId\",\n          \"typeKind\": \"ENTITY\",\n          \"originalTableName\": \"fct__trip\",\n          \"supportsTimeSeries\": true,\n          \"supportsGeospatial\": false,\n          \"supportsDocuments\": false,\n          \"properties\": [\n            {\n              \"apiName\": \"tripId\",\n              \"displayName\": \"Trip ID\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"trip_id\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"serviceType\",\n              \"displayName\": \"Service Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"service_type\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"service_type\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupAt\",\n              \"displayName\": \"Pickup At\",\n              \"dataType\": \"TIMESTAMP\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"pickup_at\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"pickup_at\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"dropoffAt\",\n              \"displayName\": \"Dropoff At\",\n              \"dataType\": \"TIMESTAMP\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"dropoff_at\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"dropoff_at\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupLocationId\",\n              \"displayName\": \"Pickup Location ID\",\n              \"dataType\": \"INTEGER\",\n              \"isForeignKey\": true,\n              \"originalColumnName\": \"pickup_location_id\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"pickup_location_id\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"dropoffLocationId\",\n              \"displayName\": \"Dropoff Location ID\",\n              \"dataType\": \"INTEGER\",\n              \"isForeignKey\": true,\n              \"originalColumnName\": \"dropoff_location_id\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"dropoff_location_id\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"passengerCount\",\n              \"displayName\": \"Passenger Count\",\n              \"dataType\": \"INTEGER\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"passenger_count\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"passenger_count\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"tripDistanceMiles\",\n              \"displayName\": \"Trip Distance Miles\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_distance_miles\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"trip_distance_miles\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"tripDurationSeconds\",\n              \"displayName\": \"Trip Duration Seconds\",\n              \"dataType\": \"LONG\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_duration_seconds\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"trip_duration_seconds\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"fareAmount\",\n              \"displayName\": \"Fare Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"fare_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"fare_amount\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"tipAmount\",\n              \"displayName\": \"Tip Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"tip_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"tip_amount\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"tollsAmount\",\n              \"displayName\": \"Tolls Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"tolls_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"tolls_amount\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"totalAmount\",\n              \"displayName\": \"Total Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"total_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"total_amount\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"paymentType\",\n              \"displayName\": \"Payment Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"payment_type\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"payment_type\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"sharedTripFlag\",\n              \"displayName\": \"Shared Trip Flag\",\n              \"dataType\": \"BOOLEAN\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"shared_trip_flag\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"shared_trip_flag\",\n                \"idColumn\": \"trip_id\"\n              }\n            },\n            {\n              \"apiName\": \"wavFlag\",\n              \"displayName\": \"WAV Flag\",\n              \"dataType\": \"BOOLEAN\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"wav_flag\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"fct__trip\",\n                \"columnName\": \"wav_flag\",\n                \"idColumn\": \"trip_id\"\n              }\n            }\n          ]\n        },\n        {\n          \"apiName\": \"TripVolumeBucket\",\n          \"displayName\": \"Trip Volume Bucket\",\n          \"pluralDisplayName\": \"Trip Volume Buckets\",\n          \"primaryKeyProperty\": \"bucketId\",\n          \"titleProperty\": \"bucketId\",\n          \"typeKind\": \"ENTITY\",\n          \"originalTableName\": \"mrt__trip_volume_timegrain\",\n          \"supportsTimeSeries\": true,\n          \"supportsGeospatial\": false,\n          \"supportsDocuments\": false,\n          \"properties\": [\n            {\n              \"apiName\": \"bucketId\",\n              \"displayName\": \"Bucket ID\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"bucket_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"bucket_id\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"grain\",\n              \"displayName\": \"Aggregation Grain\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"grain\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"grain\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"bucketStart\",\n              \"displayName\": \"Bucket Start\",\n              \"dataType\": \"TIMESTAMP\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"bucket_start\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"bucket_start\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"serviceType\",\n              \"displayName\": \"Service Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"service_type\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"service_type\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"tripCount\",\n              \"displayName\": \"Trip Count\",\n              \"dataType\": \"LONG\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_count\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"trip_count\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"totalRevenue\",\n              \"displayName\": \"Total Revenue\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"total_revenue\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"total_revenue\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgFareAmount\",\n              \"displayName\": \"Average Fare Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_fare_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"avg_fare_amount\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTotalAmount\",\n              \"displayName\": \"Average Total Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_total_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"avg_total_amount\",\n                \"idColumn\": \"bucket_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTripDurationSeconds\",\n              \"displayName\": \"Average Trip Duration Seconds\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_trip_duration_seconds\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__trip_volume_timegrain\",\n                \"columnName\": \"avg_trip_duration_seconds\",\n                \"idColumn\": \"bucket_id\"\n              }\n            }\n          ]\n        },\n        {\n          \"apiName\": \"PickupZoneMetric\",\n          \"displayName\": \"Pickup Zone Metric\",\n          \"pluralDisplayName\": \"Pickup Zone Metrics\",\n          \"primaryKeyProperty\": \"pickupZoneMetricId\",\n          \"titleProperty\": \"pickupZoneName\",\n          \"typeKind\": \"ENTITY\",\n          \"originalTableName\": \"mrt__pickup_zone_metrics\",\n          \"supportsTimeSeries\": false,\n          \"supportsGeospatial\": false,\n          \"supportsDocuments\": false,\n          \"properties\": [\n            {\n              \"apiName\": \"pickupZoneMetricId\",\n              \"displayName\": \"Pickup Zone Metric ID\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"pickup_zone_metric_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"pickup_zone_metric_id\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"serviceType\",\n              \"displayName\": \"Service Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"service_type\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"service_type\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupLocationId\",\n              \"displayName\": \"Pickup Location ID\",\n              \"dataType\": \"INTEGER\",\n              \"isForeignKey\": true,\n              \"originalColumnName\": \"pickup_location_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"pickup_location_id\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupBorough\",\n              \"displayName\": \"Pickup Borough\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"pickup_borough\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"pickup_borough\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupZoneName\",\n              \"displayName\": \"Pickup Zone Name\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"pickup_zone_name\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"pickup_zone_name\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"pickupServiceZone\",\n              \"displayName\": \"Pickup Service Zone\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"pickup_service_zone\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"pickup_service_zone\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"tripCount\",\n              \"displayName\": \"Trip Count\",\n              \"dataType\": \"LONG\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_count\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"trip_count\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"totalRevenue\",\n              \"displayName\": \"Total Revenue\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"total_revenue\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"total_revenue\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgFareAmount\",\n              \"displayName\": \"Average Fare Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_fare_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"avg_fare_amount\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTotalAmount\",\n              \"displayName\": \"Average Total Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_total_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"avg_total_amount\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTripDurationSeconds\",\n              \"displayName\": \"Average Trip Duration Seconds\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_trip_duration_seconds\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"avg_trip_duration_seconds\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgAmountPerMile\",\n              \"displayName\": \"Average Amount Per Mile\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_amount_per_mile\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__pickup_zone_metrics\",\n                \"columnName\": \"avg_amount_per_mile\",\n                \"idColumn\": \"pickup_zone_metric_id\"\n              }\n            }\n          ]\n        },\n        {\n          \"apiName\": \"PaymentMetric\",\n          \"displayName\": \"Payment Metric\",\n          \"pluralDisplayName\": \"Payment Metrics\",\n          \"primaryKeyProperty\": \"paymentMetricId\",\n          \"titleProperty\": \"paymentType\",\n          \"typeKind\": \"ENTITY\",\n          \"originalTableName\": \"mrt__payment_metrics\",\n          \"supportsTimeSeries\": false,\n          \"supportsGeospatial\": false,\n          \"supportsDocuments\": false,\n          \"properties\": [\n            {\n              \"apiName\": \"paymentMetricId\",\n              \"displayName\": \"Payment Metric ID\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"payment_metric_id\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"payment_metric_id\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"serviceType\",\n              \"displayName\": \"Service Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"service_type\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"service_type\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"paymentType\",\n              \"displayName\": \"Payment Type\",\n              \"dataType\": \"STRING\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"payment_type\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"payment_type\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"tripCount\",\n              \"displayName\": \"Trip Count\",\n              \"dataType\": \"LONG\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"trip_count\",\n              \"required\": true,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"trip_count\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"totalRevenue\",\n              \"displayName\": \"Total Revenue\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"total_revenue\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"total_revenue\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"totalTipAmount\",\n              \"displayName\": \"Total Tip Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"total_tip_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"total_tip_amount\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgFareAmount\",\n              \"displayName\": \"Average Fare Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_fare_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"avg_fare_amount\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTotalAmount\",\n              \"displayName\": \"Average Total Amount\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_total_amount\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"avg_total_amount\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            },\n            {\n              \"apiName\": \"avgTipRatio\",\n              \"displayName\": \"Average Tip Ratio\",\n              \"dataType\": \"DOUBLE\",\n              \"isForeignKey\": false,\n              \"originalColumnName\": \"avg_tip_ratio\",\n              \"required\": false,\n              \"sourceKind\": \"EXTERNAL\",\n              \"sourceConfig\": {\n                \"connectionId\": 1058,\n                \"databaseType\": \"SPARK\",\n                \"schemaName\": \"nyc_taxi_final\",\n                \"tableName\": \"mrt__payment_metrics\",\n                \"columnName\": \"avg_tip_ratio\",\n                \"idColumn\": \"payment_metric_id\"\n              }\n            }\n          ]\n        }\n      ],\n      \"relations\": [\n        {\n          \"apiName\": \"taxiZonePickupMetrics\",\n          \"displayName\": \"Pickup Metrics\",\n          \"sourceTypeApiName\": \"TaxiZone\",\n          \"targetTypeApiName\": \"PickupZoneMetric\",\n          \"reverseApiName\": \"pickupZoneMetricTaxiZone\",\n          \"cardinality\": \"ONE_TO_MANY\",\n          \"resolutionKind\": \"FOREIGN_KEY\",\n          \"resolutionConfig\": {\n            \"foreignKey\": {\n              \"foreignKeyPropertyApiName\": \"pickupLocationId\",\n              \"foreignKeySide\": \"to\"\n            }\n          },\n          \"functional\": false,\n          \"inverseFunctional\": true,\n          \"exclusiveSource\": false,\n          \"exclusiveTarget\": false,\n          \"symmetric\": false,\n          \"transitive\": false,\n          \"reflexive\": false\n        }\n      ],\n      \"interfaces\": [],\n      \"actions\": [],\n      \"valueTypes\": [],\n      \"functions\": [],\n      \"relationPredicates\": [],\n      \"leadToEdges\": [],\n      \"belongToEdges\": [],\n      \"ruleBundles\": []\n    }\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Creates TaxiZone, TaxiTrip, TripVolumeBucket, PickupZoneMetric, PaymentMetric, source properties, and only the bounded TaxiZone-to-PickupZoneMetric FK relation required for map/revenue visualizations. Running this again in the same workspace may fail because API names already exist."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Inventory ontology types and relations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Types($workspaceId: Long!) { ontologyTypes(workspaceId: $workspaceId) { id apiName displayName typeKind primaryKeyProperty titleKeyProperty classifiesTypeId classificationRuleLisp } ontologyRelations(workspaceId: $workspaceId) { id apiName reverseApiName cardinality resolutionKind fromTypeId toTypeId } }\",\n  \"variables\": {\n    \"workspaceId\": 1055\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Lists object/concept types and relation API names for validation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "01b Current Workspace Cleanup",
+      "item": [
+        {
+          "name": "Remove legacy direct trip fanout relations - workspace 1055 only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation DeleteTripFanoutRelationsWithPredicates { deletePickupTripInversePredicate: deleteRelationPredicate(predicateId: 40) deleteDropoffTripInversePredicate: deleteRelationPredicate(predicateId: 41) deleteTaxiZonePickupTrips: deleteOntologyRelation(id: 140) deleteTaxiTripPickupZone: deleteOntologyRelation(id: 141) deleteTaxiZoneDropoffTrips: deleteOntologyRelation(id: 142) deleteTaxiTripDropoffZone: deleteOntologyRelation(id: 143) }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Deletes the earlier experimental TaxiZone-to-TaxiTrip pickup/dropoff fanout relations and their inverse predicates from workspace 1055. Skip this on fresh workspaces created with the dashboard-safe draft."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Concept Types And Classification Relations",
+      "item": [
+        {
+          "name": "Create concept types - batch A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CreateConceptsBatchA { tripVolumeBucketServiceType: createOntologyType(input: { workspaceId: 1055, apiName: \\\"TripVolumeBucketServiceType\\\", displayName: \\\"Trip Volume Bucket Service Type\\\", pluralDisplayName: \\\"Trip Volume Bucket Service Types\\\", description: \\\"Semantic service type classification for time-grain trip volume buckets.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 301, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{serviceType}\\\\\\\" :slots [serviceType])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } pickupZoneMetricServiceType: createOntologyType(input: { workspaceId: 1055, apiName: \\\"PickupZoneMetricServiceType\\\", displayName: \\\"Pickup Zone Metric Service Type\\\", pluralDisplayName: \\\"Pickup Zone Metric Service Types\\\", description: \\\"Semantic service type classification for pickup zone metrics.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 302, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{serviceType}\\\\\\\" :slots [serviceType])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } paymentMetricServiceType: createOntologyType(input: { workspaceId: 1055, apiName: \\\"PaymentMetricServiceType\\\", displayName: \\\"Payment Metric Service Type\\\", pluralDisplayName: \\\"Payment Metric Service Types\\\", description: \\\"Semantic service type classification for payment metrics.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 303, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{serviceType}\\\\\\\" :slots [serviceType])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } taxiZoneBorough: createOntologyType(input: { workspaceId: 1055, apiName: \\\"TaxiZoneBorough\\\", displayName: \\\"Taxi Zone Borough\\\", pluralDisplayName: \\\"Taxi Zone Boroughs\\\", description: \\\"Semantic borough classification for TLC taxi zones.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 299, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{borough}\\\\\\\" :slots [borough])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Creates service-type concepts for trip-volume, pickup-zone, and payment marts plus taxi-zone borough. Run the batch-A rename before creating batch B to avoid generated reverse relation API-name collisions."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Rename generated concept relations - batch A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation RenameConceptReverseRelationsBatchA { updateTripVolumeServiceBelongTo: updateOntologyRelation(input: { id: 150, workspaceId: 1055, fromTypeId: 301, toTypeId: 307, apiName: \\\"belongToTripVolumeBucketServiceType\\\", displayName: \\\"Applies To Trip Volume Bucket Service Type\\\", reverseApiName: \\\"classifiesTripVolumeBucketByServiceType\\\", reverseDisplayName: \\\"Classifies Trip Volume Bucket By Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updateTripVolumeServiceClassifier: updateOntologyRelation(input: { id: 151, workspaceId: 1055, fromTypeId: 307, toTypeId: 301, apiName: \\\"classifiesTripVolumeBucketByServiceType\\\", displayName: \\\"Classifies Trip Volume Bucket By Service Type\\\", reverseApiName: \\\"belongToTripVolumeBucketServiceType\\\", reverseDisplayName: \\\"Applies To Trip Volume Bucket Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updatePickupZoneServiceBelongTo: updateOntologyRelation(input: { id: 152, workspaceId: 1055, fromTypeId: 302, toTypeId: 308, apiName: \\\"belongToPickupZoneMetricServiceType\\\", displayName: \\\"Applies To Pickup Zone Metric Service Type\\\", reverseApiName: \\\"classifiesPickupZoneMetricByServiceType\\\", reverseDisplayName: \\\"Classifies Pickup Zone Metric By Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updatePickupZoneServiceClassifier: updateOntologyRelation(input: { id: 153, workspaceId: 1055, fromTypeId: 308, toTypeId: 302, apiName: \\\"classifiesPickupZoneMetricByServiceType\\\", displayName: \\\"Classifies Pickup Zone Metric By Service Type\\\", reverseApiName: \\\"belongToPickupZoneMetricServiceType\\\", reverseDisplayName: \\\"Applies To Pickup Zone Metric Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updatePaymentServiceBelongTo: updateOntologyRelation(input: { id: 154, workspaceId: 1055, fromTypeId: 303, toTypeId: 309, apiName: \\\"belongToPaymentMetricServiceType\\\", displayName: \\\"Applies To Payment Metric Service Type\\\", reverseApiName: \\\"classifiesPaymentMetricByServiceType\\\", reverseDisplayName: \\\"Classifies Payment Metric By Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updatePaymentServiceClassifier: updateOntologyRelation(input: { id: 155, workspaceId: 1055, fromTypeId: 309, toTypeId: 303, apiName: \\\"classifiesPaymentMetricByServiceType\\\", displayName: \\\"Classifies Payment Metric By Service Type\\\", reverseApiName: \\\"belongToPaymentMetricServiceType\\\", reverseDisplayName: \\\"Applies To Payment Metric Service Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updateTaxiZoneBoroughBelongTo: updateOntologyRelation(input: { id: 156, workspaceId: 1055, fromTypeId: 299, toTypeId: 310, apiName: \\\"belongToTaxiZoneBorough\\\", displayName: \\\"Applies To Taxi Zone Borough\\\", reverseApiName: \\\"classifiesTaxiZoneByBorough\\\", reverseDisplayName: \\\"Classifies Taxi Zone By Borough\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updateTaxiZoneBoroughClassifier: updateOntologyRelation(input: { id: 157, workspaceId: 1055, fromTypeId: 310, toTypeId: 299, apiName: \\\"classifiesTaxiZoneByBorough\\\", displayName: \\\"Classifies Taxi Zone By Borough\\\", reverseApiName: \\\"belongToTaxiZoneBorough\\\", reverseDisplayName: \\\"Applies To Taxi Zone Borough\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Renames generated classifier relation API names to specific by-field names."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Create concept types - batch B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CreateConceptsBatchB { paymentMetricPaymentType: createOntologyType(input: { workspaceId: 1055, apiName: \\\"PaymentMetricPaymentType\\\", displayName: \\\"Payment Metric Payment Type\\\", pluralDisplayName: \\\"Payment Metric Payment Types\\\", description: \\\"Semantic payment-type classification for payment behavior metrics.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 303, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{paymentType}\\\\\\\" :slots [paymentType])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } taxiZoneServiceZone: createOntologyType(input: { workspaceId: 1055, apiName: \\\"TaxiZoneServiceZone\\\", displayName: \\\"Taxi Zone Service Zone\\\", pluralDisplayName: \\\"Taxi Zone Service Zones\\\", description: \\\"Semantic service-zone classification for TLC taxi zones.\\\", groupName: \\\"NYC Taxi Analytics\\\", typeKind: CONCEPT, classifiesTypeId: 299, classificationRuleLisp: \\\"(derive-concept :template \\\\\\\"{serviceZone}\\\\\\\" :slots [serviceZone])\\\" }) { id apiName typeKind classifiesTypeId classificationRuleLisp } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Creates payment-type and taxi-zone service-zone concepts."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Rename generated concept relations - batch B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation RenameConceptReverseRelationsBatchB { updatePaymentTypeBelongTo: updateOntologyRelation(input: { id: 158, workspaceId: 1055, fromTypeId: 303, toTypeId: 311, apiName: \\\"belongToPaymentMetricPaymentType\\\", displayName: \\\"Applies To Payment Metric Payment Type\\\", reverseApiName: \\\"classifiesPaymentMetricByPaymentType\\\", reverseDisplayName: \\\"Classifies Payment Metric By Payment Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updatePaymentTypeClassifier: updateOntologyRelation(input: { id: 159, workspaceId: 1055, fromTypeId: 311, toTypeId: 303, apiName: \\\"classifiesPaymentMetricByPaymentType\\\", displayName: \\\"Classifies Payment Metric By Payment Type\\\", reverseApiName: \\\"belongToPaymentMetricPaymentType\\\", reverseDisplayName: \\\"Applies To Payment Metric Payment Type\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updateTaxiZoneServiceZoneBelongTo: updateOntologyRelation(input: { id: 160, workspaceId: 1055, fromTypeId: 299, toTypeId: 312, apiName: \\\"belongToTaxiZoneServiceZone\\\", displayName: \\\"Applies To Taxi Zone Service Zone\\\", reverseApiName: \\\"classifiesTaxiZoneByServiceZone\\\", reverseDisplayName: \\\"Classifies Taxi Zone By Service Zone\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } updateTaxiZoneServiceZoneClassifier: updateOntologyRelation(input: { id: 161, workspaceId: 1055, fromTypeId: 312, toTypeId: 299, apiName: \\\"classifiesTaxiZoneByServiceZone\\\", displayName: \\\"Classifies Taxi Zone By Service Zone\\\", reverseApiName: \\\"belongToTaxiZoneServiceZone\\\", reverseDisplayName: \\\"Applies To Taxi Zone Service Zone\\\", cardinality: MANY_TO_MANY, resolutionKind: LINK_TABLE, resolutionConfig: { linkTable: { fromColumnPropertyApiName: \\\"__auto\\\", toColumnPropertyApiName: \\\"__auto\\\" } }, status: EXPERIMENTAL, reflexive: false }) { id apiName reverseApiName } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Renames generated classifier relation API names for payment type and service zone."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Inventory ontology types and relations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Types($workspaceId: Long!) { ontologyTypes(workspaceId: $workspaceId) { id apiName displayName typeKind primaryKeyProperty titleKeyProperty classifiesTypeId classificationRuleLisp } ontologyRelations(workspaceId: $workspaceId) { id apiName reverseApiName cardinality resolutionKind fromTypeId toTypeId } }\",\n  \"variables\": {\n    \"workspaceId\": 1055\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Confirms all concept types and classification relations exist."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Concept Instances",
+      "item": [
+        {
+          "name": "Seed static concept instances",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CreateConceptInstances { taxiTripServiceYellow: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 304, apiName: \\\"yellow\\\", displayName: \\\"Yellow\\\" }) { id apiName conceptTypeId } taxiTripServiceGreen: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 304, apiName: \\\"green\\\", displayName: \\\"Green\\\" }) { id apiName conceptTypeId } taxiTripServiceFhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 304, apiName: \\\"fhv\\\", displayName: \\\"FHV\\\" }) { id apiName conceptTypeId } taxiTripServiceFhvhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 304, apiName: \\\"fhvhv\\\", displayName: \\\"FHVHV\\\" }) { id apiName conceptTypeId } tripVolumeGrainHour: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 305, apiName: \\\"hour\\\", displayName: \\\"Hour\\\" }) { id apiName conceptTypeId } tripVolumeGrainDay: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 305, apiName: \\\"day\\\", displayName: \\\"Day\\\" }) { id apiName conceptTypeId } tripVolumeGrainWeek: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 305, apiName: \\\"week\\\", displayName: \\\"Week\\\" }) { id apiName conceptTypeId } tripVolumeServiceYellow: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 307, apiName: \\\"yellow\\\", displayName: \\\"Yellow\\\" }) { id apiName conceptTypeId } tripVolumeServiceGreen: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 307, apiName: \\\"green\\\", displayName: \\\"Green\\\" }) { id apiName conceptTypeId } tripVolumeServiceFhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 307, apiName: \\\"fhv\\\", displayName: \\\"FHV\\\" }) { id apiName conceptTypeId } tripVolumeServiceFhvhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 307, apiName: \\\"fhvhv\\\", displayName: \\\"FHVHV\\\" }) { id apiName conceptTypeId } pickupMetricServiceYellow: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 308, apiName: \\\"yellow\\\", displayName: \\\"Yellow\\\" }) { id apiName conceptTypeId } pickupMetricServiceGreen: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 308, apiName: \\\"green\\\", displayName: \\\"Green\\\" }) { id apiName conceptTypeId } pickupMetricServiceFhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 308, apiName: \\\"fhv\\\", displayName: \\\"FHV\\\" }) { id apiName conceptTypeId } pickupMetricServiceFhvhv: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 308, apiName: \\\"fhvhv\\\", displayName: \\\"FHVHV\\\" }) { id apiName conceptTypeId } paymentMetricServiceYellow: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 309, apiName: \\\"yellow\\\", displayName: \\\"Yellow\\\" }) { id apiName conceptTypeId } paymentMetricServiceGreen: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 309, apiName: \\\"green\\\", displayName: \\\"Green\\\" }) { id apiName conceptTypeId } taxiZoneBoroughBronx: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"bronx\\\", displayName: \\\"Bronx\\\" }) { id apiName conceptTypeId } taxiZoneBoroughBrooklyn: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"brooklyn\\\", displayName: \\\"Brooklyn\\\" }) { id apiName conceptTypeId } taxiZoneBoroughEwr: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"ewr\\\", displayName: \\\"EWR\\\" }) { id apiName conceptTypeId } taxiZoneBoroughManhattan: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"manhattan\\\", displayName: \\\"Manhattan\\\" }) { id apiName conceptTypeId } taxiZoneBoroughNA: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"n_a\\\", displayName: \\\"N/A\\\" }) { id apiName conceptTypeId } taxiZoneBoroughQueens: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"queens\\\", displayName: \\\"Queens\\\" }) { id apiName conceptTypeId } taxiZoneBoroughStatenIsland: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"staten_island\\\", displayName: \\\"Staten Island\\\" }) { id apiName conceptTypeId } taxiZoneBoroughUnknown: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 310, apiName: \\\"unknown\\\", displayName: \\\"Unknown\\\" }) { id apiName conceptTypeId } paymentTypeUnknown: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"unknown\\\", displayName: \\\"Unknown\\\" }) { id apiName conceptTypeId } paymentTypeCreditCard: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"credit_card\\\", displayName: \\\"Credit Card\\\" }) { id apiName conceptTypeId } paymentTypeCash: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"cash\\\", displayName: \\\"Cash\\\" }) { id apiName conceptTypeId } paymentTypeNoCharge: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"no_charge\\\", displayName: \\\"No Charge\\\" }) { id apiName conceptTypeId } paymentTypeDispute: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"dispute\\\", displayName: \\\"Dispute\\\" }) { id apiName conceptTypeId } paymentTypeVoidedTrip: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 311, apiName: \\\"voided_trip\\\", displayName: \\\"Voided Trip\\\" }) { id apiName conceptTypeId } taxiZoneServiceAirports: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 312, apiName: \\\"airports\\\", displayName: \\\"Airports\\\" }) { id apiName conceptTypeId } taxiZoneServiceBoroZone: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 312, apiName: \\\"boro_zone\\\", displayName: \\\"Boro Zone\\\" }) { id apiName conceptTypeId } taxiZoneServiceEwr: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 312, apiName: \\\"ewr\\\", displayName: \\\"EWR\\\" }) { id apiName conceptTypeId } taxiZoneServiceNA: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 312, apiName: \\\"n_a\\\", displayName: \\\"N/A\\\" }) { id apiName conceptTypeId } taxiZoneServiceYellowZone: createOntologyConceptInstance(input: { workspaceId: 1055, conceptTypeId: 312, apiName: \\\"yellow_zone\\\", displayName: \\\"Yellow Zone\\\" }) { id apiName conceptTypeId } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Seeds stable values for service types, grains, boroughs, service zones, and standardized payment types. Running this again in the same workspace will fail on duplicates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Verify concept instances",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ConceptInstanceInventory { taxiTripServiceType: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 304) { id apiName displayName } tripVolumeBucketGrain: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 305) { id apiName displayName } tripVolumeBucketServiceType: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 307) { id apiName displayName } pickupZoneMetricServiceType: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 308) { id apiName displayName } paymentMetricServiceType: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 309) { id apiName displayName } taxiZoneBorough: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 310) { id apiName displayName } paymentMetricPaymentType: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 311) { id apiName displayName } taxiZoneServiceZone: ontologyConceptInstances(workspaceId: 1055, conceptTypeId: 312) { id apiName displayName } }\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Lists the semantic concept instances required by the NYC taxi visualization ontology."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Verification",
+      "item": [
+        {
+          "name": "Preview taxi zone source table",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Preview($connectionId: Long!, $tableName: String!, $schemaName: String, $limit: Int) { previewDataSourceTable(connectionId: $connectionId, tableName: $tableName, schemaName: $schemaName, limit: $limit) { tableName totalRowsFetched columns { columnName sqlTypeName suggestedDataType } rows } }\",\n  \"variables\": {\n    \"connectionId\": 1058,\n    \"tableName\": \"dim__taxi_zone\",\n    \"schemaName\": \"nyc_taxi_final\",\n    \"limit\": 3\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Verifies Spark JDBC source-table preview for nyc_taxi_final.dim__taxi_zone."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Verify dashboard entity samples",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query EntitySamples($workspaceId: Long!) { taxiZones: ontologyEntities(workspaceId: $workspaceId, typeApiName: \\\"TaxiZone\\\", limit: 2) { entityId displayLabel properties { propertyApiName value } } tripVolumeBuckets: ontologyEntities(workspaceId: $workspaceId, typeApiName: \\\"TripVolumeBucket\\\", limit: 2) { entityId displayLabel properties { propertyApiName value } } pickupZoneMetrics: ontologyEntities(workspaceId: $workspaceId, typeApiName: \\\"PickupZoneMetric\\\", limit: 2) { entityId displayLabel properties { propertyApiName value } } paymentMetrics: ontologyEntities(workspaceId: $workspaceId, typeApiName: \\\"PaymentMetric\\\", limit: 2) { entityId displayLabel properties { propertyApiName value } } }\",\n  \"variables\": {\n    \"workspaceId\": 1055\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Checks map/dashboard-facing ontology objects return external properties from dbt marts."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "name": "Verify taxi zone pickup metric relation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query TaxiZoneRelationSample($workspaceId: Long!) { taxiZones: ontologyEntities(workspaceId: $workspaceId, typeApiName: \\\"TaxiZone\\\", limit: 1) { entityId displayLabel properties { propertyApiName value } relations { relationApiName targetEntityId targetTypeName direction resolutionKind } } }\",\n  \"variables\": {\n    \"workspaceId\": 1055\n  }\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{api_gateway_base_url}}/graphql",
+            "description": "Checks TaxiZone resolves bounded pickup-zone metric relations without scanning the raw trip fact table."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GraphQL request completed\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"GraphQL returned no errors\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.errors || []).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        }
+      ]
+    }
+  ]
+}

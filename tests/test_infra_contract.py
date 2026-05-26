@@ -54,9 +54,107 @@ def test_spark_image_bundles_s3a_jars_on_spark_classpath():
     assert "--packages" not in dockerfile
 
 
+def test_spark_image_bundles_postgres_jdbc_driver_for_dbt_final_serving():
+    dockerfile = Path("infra/docker/Dockerfile.spark").read_text(encoding="utf-8")
+
+    assert "org/postgresql/postgresql" in dockerfile
+    assert "/opt/spark/jars/postgresql-" in dockerfile
+
+
 def test_spark_thrift_uses_s3_warehouse_directory():
     dockerfile = Path("infra/docker/Dockerfile.spark").read_text(encoding="utf-8")
     assert "spark.sql.warehouse.dir=${SPARK_WAREHOUSE_DIR" in dockerfile
+
+
+def test_spark_thrift_exposes_memory_and_shuffle_tuning():
+    compose = yaml.safe_load(Path("infra/docker/docker-compose.yml").read_text(encoding="utf-8"))
+    environment = compose["services"]["spark-thrift"]["environment"]
+    for setting in [
+        "SPARK_MASTER",
+        "SPARK_DRIVER_MEMORY",
+        "SPARK_EXECUTOR_MEMORY",
+        "SPARK_SQL_SHUFFLE_PARTITIONS",
+        "SPARK_LOCAL_DIRS",
+    ]:
+        assert setting in environment
+
+    dockerfile = Path("infra/docker/Dockerfile.spark").read_text(encoding="utf-8")
+    assert "--master ${SPARK_MASTER:-local[4]}" in dockerfile
+    assert "--driver-memory ${SPARK_DRIVER_MEMORY:-6g}" in dockerfile
+    assert "--executor-memory ${SPARK_EXECUTOR_MEMORY:-6g}" in dockerfile
+    assert environment["SPARK_DRIVER_MEMORY"] == "${SPARK_DRIVER_MEMORY:-6g}"
+    assert environment["SPARK_EXECUTOR_MEMORY"] == "${SPARK_EXECUTOR_MEMORY:-6g}"
+    assert "spark.sql.shuffle.partitions=${SPARK_SQL_SHUFFLE_PARTITIONS:-64}" in dockerfile
+    assert "spark.sql.adaptive.enabled=true" in dockerfile
+
+
+def test_spark_thrift_persists_local_hive_metastore():
+    compose = yaml.safe_load(Path("infra/docker/docker-compose.yml").read_text(encoding="utf-8"))
+    volumes = compose["services"]["spark-thrift"]["volumes"]
+
+    assert "spark-work-dir:/opt/spark/work-dir" in volumes
+    assert "spark-work-dir" in compose["volumes"]
+
+
+def test_local_dbt_runner_serializes_large_final_table_builds():
+    compose = yaml.safe_load(Path("infra/docker/docker-compose.yml").read_text(encoding="utf-8"))
+    environment = compose["services"]["dbt-runner"]["environment"]
+    profiles = Path("nyc_taxi_analytics/profiles.yml").read_text(encoding="utf-8")
+    env_example = Path("infra/docker/env.example").read_text(encoding="utf-8")
+    kubernetes_config = Path("infra/kubernetes/configmap.yaml").read_text(encoding="utf-8")
+
+    assert environment["DBT_THREADS"] == "${DBT_THREADS:-1}"
+    assert "env_var('DBT_THREADS', '1')" in profiles
+    assert "DBT_THREADS=1" in env_example
+    assert 'DBT_THREADS: "1"' in kubernetes_config
+
+
+def test_dbt_runner_exposes_postgres_final_serving_env():
+    compose = yaml.safe_load(Path("infra/docker/docker-compose.yml").read_text(encoding="utf-8"))
+    environment = compose["services"]["dbt-runner"]["environment"]
+    env_example = Path("infra/docker/env.example").read_text(encoding="utf-8")
+    kubernetes_config = Path("infra/kubernetes/configmap.yaml").read_text(encoding="utf-8")
+
+    for setting in [
+        "NYC_TAXI_POSTGRES_HOST",
+        "NYC_TAXI_POSTGRES_PORT",
+        "NYC_TAXI_POSTGRES_DATABASE",
+        "NYC_TAXI_POSTGRES_SCHEMA",
+        "NYC_TAXI_POSTGRES_USER",
+        "NYC_TAXI_POSTGRES_PASSWORD",
+        "NYC_TAXI_POSTGRES_DRIVER",
+        "NYC_TAXI_POSTGRES_WRITE_PARTITIONS",
+    ]:
+        assert setting in environment
+        assert setting in env_example
+        assert setting in kubernetes_config
+
+    assert environment["NYC_TAXI_POSTGRES_SCHEMA"] == "${NYC_TAXI_POSTGRES_SCHEMA:-nyc_taxi_final}"
+    assert environment["NYC_TAXI_POSTGRES_HOST"] == "${NYC_TAXI_POSTGRES_HOST:-host.docker.internal}"
+    assert "host.docker.internal:host-gateway" in compose["services"]["spark-thrift"]["extra_hosts"]
+
+
+def test_compose_pipeline_waits_for_spark_thrift_port():
+    script = Path("scripts/run_compose_pipeline.sh").read_text(encoding="utf-8")
+
+    assert "wait_for_spark_thrift" in script
+    assert "SPARK_THRIFT_HOST_PORT" in script
+    assert "/dev/tcp" in script
+
+
+def test_compose_pipeline_rebuilds_source_backed_images():
+    script = Path("scripts/run_compose_pipeline.sh").read_text(encoding="utf-8")
+
+    assert "LOCAL_IMAGE_SERVICES" in script
+    assert 'docker compose -f "${COMPOSE_FILE}" build "${LOCAL_IMAGE_SERVICES[@]}"' in script
+
+
+def test_compose_pipeline_publishes_final_layer_with_dbt_run_operation():
+    script = Path("scripts/run_compose_pipeline.sh").read_text(encoding="utf-8")
+
+    assert "dbt run-operation publish_final_layer_to_postgres" in script
+    assert "scripts/mirror_final_to_postgres.py" not in script
+    assert script.index("dbt build") < script.index("dbt run-operation publish_final_layer_to_postgres")
 
 
 def test_soda_runner_receives_lakehouse_bucket_and_schema_env():
@@ -117,6 +215,7 @@ def test_kubernetes_dbt_job_runs_full_dbt_lifecycle():
         "dbt run",
         "dbt test",
         "dbt build",
+        "dbt run-operation publish_final_layer_to_postgres",
         "dbt docs generate",
     ]:
         assert dbt_command in command
